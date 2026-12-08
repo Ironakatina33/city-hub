@@ -1,0 +1,15 @@
+name = "city-assist-api"
+main = "worker.js"
+compatibility_date = "2025-11-01"
+workers_dev = false
+
+# Décommenter après avoir créé la base D1, puis remplacer l'identifiant.
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "city-assist"
+# database_id = "VOTRE_ID_D1"
+
+# Route à configurer après déploiement :
+# [[routes]]
+# pattern = "city-ornano.fr/assist/api/*"
+# zone_name = "city-ornano.fr"

@@ -24,5 +24,15 @@ window.CITY_HUB_APPS = [
     category: "rayon",
     color: "green",
     image: "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1400&q=83"
+  },
+  {
+    id: "assist",
+    title: "City Assist",
+    label: "GUIDES & PROCÉDURES",
+    description: "Codes caisse, applications et réponses aux questions du quotidien.",
+    url: "https://city-ornano.fr/assist/",
+    category: "documentation",
+    color: "blue",
+    image: "https://images.unsplash.com/photo-1534723452862-4c874018d66d?auto=format&fit=crop&w=1400&q=83"
   }
 ];

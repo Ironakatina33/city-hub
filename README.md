@@ -66,3 +66,6 @@ la carte FreshDesk de City Hub pointe directement vers
 `https://city-ornano.fr/fle/` redirige désormais vers le même sous-domaine.
 Le cache PWA a été incrémenté pour éviter la persistance de l’ancien lien.
 Les raccourcis personnalisés créés par chaque utilisateur restent locaux.
+
+## V4.1 — City Assist
+Troisième outil : /assist/. Démonstration publique sans procédures internes. Pour activer les fiches partagées et les accès équipe/gestionnaire, suivre [la configuration du Worker et de D1](assist-backend/README.md). Le service worker du Hub ne met pas en cache City Assist ni son API.

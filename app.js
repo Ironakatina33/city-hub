@@ -60,7 +60,7 @@
       ? 'https://fle.city-ornano.fr/brand-fresh.svg'
       : kind === 'planning'
         ? 'https://planning.city-ornano.fr/logo-city.png'
-        : '';
+        : app.id === 'assist' ? 'https://city-ornano.fr/icons/carrefour-symbol.svg' : '';
     if (asset) {
       const logoFrame = node('span', 'card-app-logo');
       const logo = node('img');
@@ -72,7 +72,7 @@
       logoFrame.appendChild(logo);
       identity.appendChild(logoFrame);
     }
-    identity.appendChild(node('span', 'card-kicker', kind === 'planning' ? 'HORAIRES & ÉQUIPE' : kind === 'fresh' ? 'RAYON FRUITS & LÉGUMES' : 'OUTIL MAGASIN'));
+    identity.appendChild(node('span', 'card-kicker', kind === 'planning' ? 'HORAIRES & ÉQUIPE' : kind === 'fresh' ? 'RAYON FRUITS & LÉGUMES' : app.id === 'assist' ? 'GUIDES & PROCÉDURES' : 'OUTIL MAGASIN'));
     const arrow = node('span', 'card-arrow', '↗');
     arrow.setAttribute('aria-hidden', 'true');
     top.append(identity, arrow);
@@ -81,7 +81,7 @@
     copy.appendChild(node('h3', '', app.title || 'Application'));
     copy.appendChild(node('p', '', app.description || 'Accéder à cet outil.'));
     const action = node('span', 'card-action');
-    action.appendChild(document.createTextNode(app.category === 'equipe' ? 'Ouvrir le planning' : app.category === 'rayon' ? 'Préparer une commande' : 'Ouvrir l’application'));
+    action.appendChild(document.createTextNode(app.category === 'equipe' ? 'Ouvrir le planning' : app.category === 'rayon' ? 'Préparer une commande' : app.id === 'assist' ? 'Trouver une réponse' : 'Ouvrir l’application'));
     action.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 13 0m-5-5 5 5-5 5"/></svg>');
     copy.appendChild(action);
     link.append(shade, top, copy);
