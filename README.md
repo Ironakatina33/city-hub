@@ -69,3 +69,6 @@ Les raccourcis personnalisés créés par chaque utilisateur restent locaux.
 
 ## V4.1 — City Assist
 Troisième outil : /assist/. Démonstration publique sans procédures internes. Pour activer les fiches partagées et les accès équipe/gestionnaire, suivre [la configuration du Worker et de D1](assist-backend/README.md). Le service worker du Hub ne met pas en cache City Assist ni son API.
+
+## V4.1.2 — Visuel City Assist
+La carte City Assist possède une photo de passage en caisse distincte, par Enkhjin photography, [Unsplash](https://unsplash.com/photos/grocery-items-are-being-scanned-at-the-checkout-counter-OlMCmakegVM), sous licence Unsplash. Illustration générique, pas le magasin Ornano. Accent bleu pétrole et dégradé pour la lisibilité.

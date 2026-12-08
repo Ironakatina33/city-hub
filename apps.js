@@ -32,7 +32,7 @@ window.CITY_HUB_APPS = [
     description: "Codes caisse, applications et réponses aux questions du quotidien.",
     url: "https://city-ornano.fr/assist/",
     category: "documentation",
-    color: "blue",
-    image: "https://images.unsplash.com/photo-1534723452862-4c874018d66d?auto=format&fit=crop&w=1400&q=83"
+    color: "teal",
+    image: "https://images.unsplash.com/photo-1752057120386-940a3080750e?auto=format&fit=crop&w=1400&q=83"
   }
 ];
