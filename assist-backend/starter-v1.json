@@ -1,0 +1,969 @@
+[
+  {
+    "id": "fiche-0-2",
+    "category": "cat0",
+    "title": "Article qui ne passe pas au scanner",
+    "type": "guide",
+    "keywords": "scan ean scan ean article inconnu code barre",
+    "code": "",
+    "blocks": [
+      {
+        "kind": "steps",
+        "text": "Essayer de lire le code-barres sur un emballage identique ou de saisir les chiffres imprimés si le logiciel le permet.\nVérifier que le libellé, le format et le prix correspondent au produit.\nSi aucun code fiable n’est disponible, demander une vérification à un collègue ou au responsable."
+      },
+      {
+        "kind": "warning",
+        "text": "Ne jamais utiliser le code d’un autre produit ressemblant."
+      }
+    ],
+    "status": "published",
+    "updated": "2026-12-08",
+    "note": "Vérifie le produit avant toute saisie manuelle.",
+    "visibility": "public",
+    "starter": true
+  },
+  {
+    "id": "fiche-0-3",
+    "category": "cat0",
+    "title": "Annuler un article en caisse",
+    "type": "guide",
+    "keywords": "erreur correction annulation correction erreur",
+    "code": "",
+    "blocks": [
+      {
+        "kind": "steps",
+        "text": "Identifier l’article et la quantité à corriger.\nUtiliser la fonction d’annulation prévue par le logiciel, avec l’autorisation requise.\nVérifier le nouveau total avant d’encaisser."
+      },
+      {
+        "kind": "warning",
+        "text": "À compléter : nom du bouton, écran, droits et procédure après paiement."
+      }
+    ],
+    "status": "draft",
+    "updated": "2026-12-08",
+    "note": "Corriger une erreur avant de finaliser le paiement.",
+    "visibility": "team",
+    "starter": true
+  },
+  {
+    "id": "fiche-0-4",
+    "category": "cat0",
+    "title": "Carte de fidélité",
+    "type": "guide",
+    "keywords": "carte client carte client fidélité",
+    "code": "",
+    "blocks": [
+      {
+        "kind": "steps",
+        "text": "Demander au client s’il souhaite utiliser sa carte.\nScanner la carte ou son code numérique selon le dispositif disponible.\nVérifier la prise en compte sur l’écran avant de finaliser."
+      },
+      {
+        "kind": "warning",
+        "text": "Ne pas noter ni conserver les identifiants du client."
+      }
+    ],
+    "status": "published",
+    "updated": "2026-12-08",
+    "note": "Identifier la carte avant de terminer le passage en caisse.",
+    "visibility": "public",
+    "starter": true
+  },
+  {
+    "id": "fiche-0-5",
+    "category": "cat0",
+    "title": "Bon de réduction",
+    "type": "guide",
+    "keywords": "coupon coupon réduction promotion",
+    "code": "",
+    "blocks": [
+      {
+        "kind": "steps",
+        "text": "Lire la date, le produit concerné, la quantité et les conditions du bon.\nUtiliser la fonction prévue par la caisse.\nEn cas de refus, vérifier les conditions et demander l’aide du responsable."
+      },
+      {
+        "kind": "warning",
+        "text": "À compléter : bons acceptés, manipulation exacte et traitement des bons papier."
+      }
+    ],
+    "status": "draft",
+    "updated": "2026-12-08",
+    "note": "Vérifier les conditions du bon avant de l’appliquer.",
+    "visibility": "team",
+    "starter": true
+  },
+  {
+    "id": "fiche-0-6",
+    "category": "cat0",
+    "title": "Rendre la monnaie",
+    "type": "guide",
+    "keywords": "espèces espèces cash rendu",
+    "code": "",
+    "blocks": [
+      {
+        "kind": "steps",
+        "text": "Annoncer le montant à payer.\nCompter les espèces reçues et vérifier le montant saisi.\nCompter le rendu indiqué par la caisse et le vérifier avant de le remettre."
+      },
+      {
+        "kind": "warning",
+        "text": "En cas de doute sur le montant ou sur un billet, demander de l’aide sans accuser le client."
+      }
+    ],
+    "status": "published",
+    "updated": "2026-12-08",
+    "note": "Prendre le temps de vérifier les espèces et le rendu.",
+    "visibility": "public",
+    "starter": true
+  },
+  {
+    "id": "fiche-0-7",
+    "category": "cat0",
+    "title": "Différence entre prix rayon et prix caisse",
+    "type": "guide",
+    "keywords": "étiquette prix étiquette promotion",
+    "code": "",
+    "blocks": [
+      {
+        "kind": "steps",
+        "text": "Vérifier le produit exact, son format et l’étiquette correspondante.\nContrôler les dates et conditions d’une éventuelle promotion.\nDemander au responsable d’appliquer la procédure de correction et de faire rectifier l’affichage."
+      },
+      {
+        "kind": "warning",
+        "text": "Ne pas modifier un prix au hasard."
+      },
+      {
+        "kind": "text",
+        "text": "Source officielle : DGCCRF"
+      },
+      {
+        "kind": "link",
+        "text": "https://www.economie.gouv.fr/particuliers/mes-droits-conso/bien-consommer/affichage-des-prix-ce-que-vous-devez-savoir"
+      }
+    ],
+    "status": "published",
+    "updated": "2026-12-08",
+    "note": "Vérifier l’écart avant de corriger le prix.",
+    "visibility": "public",
+    "starter": true
+  },
+  {
+    "id": "fiche-1-0",
+    "category": "cat1",
+    "title": "Cuisson des baguettes",
+    "type": "guide",
+    "keywords": "pain four température degrés pain four température degrés baguette",
+    "code": "",
+    "blocks": [
+      {
+        "kind": "steps",
+        "text": "Identifier la référence exacte du pain et vérifier sa fiche de cuisson.\nVérifier la préparation et le programme prescrits.\nUtiliser les protections adaptées à la manipulation des plaques chaudes."
+      },
+      {
+        "kind": "warning",
+        "text": "À compléter avec le responsable : modèle de four, préchauffage, température, durée, quantité par plaque et critères de fin de cuisson."
+      }
+    ],
+    "status": "draft",
+    "updated": "2026-12-08",
+    "note": "Programme de cuisson du four à renseigner.",
+    "visibility": "team",
+    "starter": true
+  },
+  {
+    "id": "fiche-1-1",
+    "category": "cat1",
+    "title": "Cuisson des croissants",
+    "type": "guide",
+    "keywords": "viennoiserie four croissant viennoiserie",
+    "code": "",
+    "blocks": [
+      {
+        "kind": "steps",
+        "text": "Identifier le produit et sa fiche technique.\nVérifier si une décongélation ou une préparation est nécessaire.\nAppliquer le programme validé et les consignes de manipulation à chaud."
+      },
+      {
+        "kind": "warning",
+        "text": "À compléter : température, durée, programme et préparation."
+      }
+    ],
+    "status": "draft",
+    "updated": "2026-12-08",
+    "note": "Réglages propres aux produits et au four.",
+    "visibility": "team",
+    "starter": true
+  },
+  {
+    "id": "fiche-1-2",
+    "category": "cat1",
+    "title": "Cuisson des pains au chocolat",
+    "type": "guide",
+    "keywords": "chocolatine chocolatine pain chocolat",
+    "code": "",
+    "blocks": [
+      {
+        "kind": "steps",
+        "text": "Identifier la référence du produit.\nSuivre la fiche technique et le programme de cuisson validé.\nManipuler les plaques avec les équipements adaptés."
+      },
+      {
+        "kind": "warning",
+        "text": "À compléter : température, durée et quantité par plaque."
+      }
+    ],
+    "status": "draft",
+    "updated": "2026-12-08",
+    "note": "Réglages propres aux produits et au four.",
+    "visibility": "team",
+    "starter": true
+  },
+  {
+    "id": "fiche-1-3",
+    "category": "cat1",
+    "title": "Nettoyage du four",
+    "type": "guide",
+    "keywords": "entretien four nettoyage entretien",
+    "code": "",
+    "blocks": [
+      {
+        "kind": "steps",
+        "text": "Vérifier que le matériel est dans l’état requis pour son nettoyage.\nUtiliser uniquement les produits et équipements autorisés.\nSuivre la procédure validée avant de remettre le four en service."
+      },
+      {
+        "kind": "warning",
+        "text": "Ne pas improviser un nettoyage à chaud. À compléter : programme, produits et étapes du modèle de four."
+      }
+    ],
+    "status": "draft",
+    "updated": "2026-12-08",
+    "note": "Consulter les consignes du fabricant et du magasin.",
+    "visibility": "team",
+    "starter": true
+  },
+  {
+    "id": "fiche-1-4",
+    "category": "cat1",
+    "title": "Préparation avant cuisson",
+    "type": "guide",
+    "keywords": "décongélation décongélation préparation",
+    "code": "",
+    "blocks": [
+      {
+        "kind": "steps",
+        "text": "Identifier le produit et les conditions de conservation.\nVérifier les consignes de préparation avant cuisson.\nPréparer uniquement la quantité prévue selon la demande et les consignes locales."
+      },
+      {
+        "kind": "warning",
+        "text": "À compléter : décongélation éventuelle, durée, disposition des plaques."
+      }
+    ],
+    "status": "draft",
+    "updated": "2026-12-08",
+    "note": "Respecter la fiche de chaque produit.",
+    "visibility": "team",
+    "starter": true
+  },
+  {
+    "id": "fiche-2-0",
+    "category": "cat2",
+    "title": "Faire le facing",
+    "type": "guide",
+    "keywords": "ranger rayon facing ranger aligner front",
+    "code": "",
+    "blocks": [
+      {
+        "kind": "steps",
+        "text": "Ramener les produits à l’avant de l’étagère.\nOrienter les emballages pour que le nom soit visible.\nRegrouper les références identiques devant leur étiquette.\nVérifier les dates et retirer les emballages abîmés selon la procédure."
+      },
+      {
+        "kind": "warning",
+        "text": "Ne pas masquer un trou de stock avec une autre référence."
+      }
+    ],
+    "status": "published",
+    "updated": "2026-12-08",
+    "note": "Rendre le rayon lisible et accessible en ramenant les produits vers l’avant.",
+    "visibility": "public",
+    "starter": true
+  },
+  {
+    "id": "fiche-2-1",
+    "category": "cat2",
+    "title": "Rotation des produits et contrôle des dates",
+    "type": "guide",
+    "keywords": "DLC DDM date DLC DDM FIFO FEFO date périmé",
+    "code": "",
+    "blocks": [
+      {
+        "kind": "steps",
+        "text": "Comparer les dates des produits en rayon et de ceux à ajouter.\nMettre les dates les plus proches à l’avant et les plus éloignées derrière.\nRetirer de la vente les produits dont la DLC est dépassée et prévenir le responsable.\nPour une DDM dépassée, faire vérifier l’état et la politique du magasin avant toute décision."
+      },
+      {
+        "kind": "warning",
+        "text": "La DLC est une limite de sécurité ; la DDM concerne principalement la qualité. Une date courte ne justifie pas une remise improvisée."
+      },
+      {
+        "kind": "text",
+        "text": "Source officielle : DGCCRF"
+      },
+      {
+        "kind": "link",
+        "text": "https://www.economie.gouv.fr/dgccrf/les-fiches-pratiques/date-limite-de-consommation-et-date-de-durabilite-minimale-ce-que-vous-devez-savoir"
+      }
+    ],
+    "status": "published",
+    "updated": "2026-12-08",
+    "note": "Placer les dates les plus proches devant. Distinguer DLC et DDM.",
+    "visibility": "public",
+    "starter": true
+  },
+  {
+    "id": "fiche-2-2",
+    "category": "cat2",
+    "title": "Vérifier les étiquettes de prix",
+    "type": "guide",
+    "keywords": "imprimer prix étiquette impression promo",
+    "code": "",
+    "blocks": [
+      {
+        "kind": "steps",
+        "text": "Comparer le libellé, le format et la référence du produit avec l’étiquette.\nVérifier que le prix est lisible et que les promotions affichées correspondent à leur période.\nSignaler les étiquettes absentes ou erronées afin qu’elles soient corrigées."
+      },
+      {
+        "kind": "warning",
+        "text": "À compléter localement : logiciel et méthode d’impression des étiquettes."
+      }
+    ],
+    "status": "published",
+    "updated": "2026-12-08",
+    "note": "Chaque référence doit correspondre à la bonne étiquette.",
+    "visibility": "public",
+    "starter": true
+  },
+  {
+    "id": "fiche-2-3",
+    "category": "cat2",
+    "title": "Mise en rayon",
+    "type": "guide",
+    "keywords": "remplissage remplir réassort réserve carton",
+    "code": "",
+    "blocks": [
+      {
+        "kind": "steps",
+        "text": "Repérer le rayon et l’emplacement exact du produit.\nContrôler l’état des emballages et les dates.\nEffectuer la rotation des produits avant d’ajouter le stock.\nRanger les surplus à leur emplacement et enlever les cartons vides."
+      },
+      {
+        "kind": "warning",
+        "text": "Prioriser les produits nécessitant le maintien au froid selon les consignes du magasin."
+      }
+    ],
+    "status": "published",
+    "updated": "2026-12-08",
+    "note": "Remplir proprement sans mélanger les références.",
+    "visibility": "public",
+    "starter": true
+  },
+  {
+    "id": "fiche-2-4",
+    "category": "cat2",
+    "title": "Démarque et invendus",
+    "type": "guide",
+    "keywords": "casse périmé casse démarque don invendus",
+    "code": "",
+    "blocks": [
+      {
+        "kind": "steps",
+        "text": "Identifier la référence, la quantité et le motif de retrait.\nMettre les produits de côté dans la zone prévue.\nDemander au responsable quel traitement appliquer et enregistrer selon la procédure."
+      },
+      {
+        "kind": "warning",
+        "text": "À compléter : outil, motifs, autorisations, destination des produits."
+      }
+    ],
+    "status": "draft",
+    "updated": "2026-12-08",
+    "note": "Isoler les produits à traiter avant toute opération.",
+    "visibility": "team",
+    "starter": true
+  },
+  {
+    "id": "fiche-3-0",
+    "category": "cat3",
+    "title": "Trier les fruits et légumes",
+    "type": "guide",
+    "keywords": "qualité tri qualité fraîcheur",
+    "code": "",
+    "blocks": [
+      {
+        "kind": "steps",
+        "text": "Observer l’état et la fraîcheur des produits.\nIsoler ceux qui sont abîmés, moisis ou suspects.\nNettoyer la zone selon les consignes du magasin et réorganiser la présentation."
+      },
+      {
+        "kind": "warning",
+        "text": "Ne pas remettre en vente un produit suspect sans vérification."
+      }
+    ],
+    "status": "published",
+    "updated": "2026-12-08",
+    "note": "Vérifier régulièrement l’état des produits présentés.",
+    "visibility": "public",
+    "starter": true
+  },
+  {
+    "id": "fiche-3-1",
+    "category": "cat3",
+    "title": "Remplir le rayon fruits et légumes",
+    "type": "guide",
+    "keywords": "stock fruit légume stock remplissage",
+    "code": "",
+    "blocks": [
+      {
+        "kind": "steps",
+        "text": "Vérifier la qualité des produits déjà présents.\nAjouter les produits dans la bonne référence et vérifier l’étiquette.\nÉviter de surcharger les produits fragiles.\nRanger le surplus selon ses conditions de conservation."
+      },
+      {
+        "kind": "warning",
+        "text": "Respecter le plan de présentation et les règles de conservation locales."
+      }
+    ],
+    "status": "published",
+    "updated": "2026-12-08",
+    "note": "Compléter le rayon sans écraser ni mélanger les produits.",
+    "visibility": "public",
+    "starter": true
+  },
+  {
+    "id": "fiche-3-2",
+    "category": "cat3",
+    "title": "Pesée et codes articles",
+    "type": "guide",
+    "keywords": "balance balance peser PLU",
+    "code": "",
+    "blocks": [
+      {
+        "kind": "steps",
+        "text": "Vérifier la variété et la référence exacte.\nUtiliser le dispositif prévu pour le produit vendu au poids ou à l’unité.\nVérifier le libellé et le prix obtenu."
+      },
+      {
+        "kind": "warning",
+        "text": "À compléter : modèle de balance, emplacement du répertoire des codes et manipulation exacte."
+      }
+    ],
+    "status": "draft",
+    "updated": "2026-12-08",
+    "note": "Identifier la référence avant de la peser ou de saisir son code.",
+    "visibility": "team",
+    "starter": true
+  },
+  {
+    "id": "fiche-4-0",
+    "category": "cat4",
+    "title": "Ouverture du magasin",
+    "type": "checklist",
+    "keywords": "matin matin ouverture checklist",
+    "code": "",
+    "blocks": [
+      {
+        "kind": "checklist",
+        "text": "Prendre connaissance des consignes et tâches du jour.\nVérifier l’état général du magasin et les contrôles requis.\nPréparer les rayons et outils nécessaires au service.\nSignaler les anomalies avant l’ouverture."
+      },
+      {
+        "kind": "warning",
+        "text": "À compléter : horaires, répartition, contrôles et autorisations. Ne pas documenter les codes d’accès ou d’alarme."
+      }
+    ],
+    "status": "draft",
+    "updated": "2026-12-08",
+    "note": "Checklist indicative à adapter avec un responsable.",
+    "visibility": "team",
+    "starter": true
+  },
+  {
+    "id": "fiche-4-1",
+    "category": "cat4",
+    "title": "Organiser sa journée",
+    "type": "checklist",
+    "keywords": "journée journée après-midi tâches priorité",
+    "code": "",
+    "blocks": [
+      {
+        "kind": "checklist",
+        "text": "Lire les consignes laissées par les collègues.\nTraiter les besoins urgents des clients et les tâches prioritaires assignées.\nVérifier les rayons, les dates et les réapprovisionnements.\nFaire le facing et laisser une passation claire avant de partir."
+      },
+      {
+        "kind": "warning",
+        "text": "La répartition réelle des tâches dépend du responsable et de l’affluence."
+      }
+    ],
+    "status": "published",
+    "updated": "2026-12-08",
+    "note": "Checklist souple à adapter à l’affluence et aux consignes.",
+    "visibility": "public",
+    "starter": true
+  },
+  {
+    "id": "fiche-4-2",
+    "category": "cat4",
+    "title": "Fermeture du magasin",
+    "type": "checklist",
+    "keywords": "soir soir fermeture checklist",
+    "code": "",
+    "blocks": [
+      {
+        "kind": "checklist",
+        "text": "Terminer les tâches assignées et remettre les rayons en ordre.\nTraiter les invendus selon les consignes.\nNettoyer et ranger les espaces utilisés.\nFaire la passation et les contrôles demandés par le responsable."
+      },
+      {
+        "kind": "warning",
+        "text": "À compléter : tâches et responsabilités réelles. Ne jamais enregistrer les codes de sécurité ni les détails de fermeture sécurisée."
+      }
+    ],
+    "status": "draft",
+    "updated": "2026-12-08",
+    "note": "Checklist indicative à valider localement.",
+    "visibility": "team",
+    "starter": true
+  },
+  {
+    "id": "fiche-4-3",
+    "category": "cat4",
+    "title": "Réception de livraison",
+    "type": "guide",
+    "keywords": "marchandise livraison réserve palette",
+    "code": "",
+    "blocks": [
+      {
+        "kind": "steps",
+        "text": "Vérifier les documents et références attendues.\nContrôler l’état des colis et les conditions de transport requises.\nSignaler les écarts et ranger la marchandise selon sa conservation."
+      },
+      {
+        "kind": "warning",
+        "text": "À compléter : outil de réception, contrôles et traitement des écarts."
+      }
+    ],
+    "status": "draft",
+    "updated": "2026-12-08",
+    "note": "Contrôler la marchandise selon les consignes.",
+    "visibility": "team",
+    "starter": true
+  },
+  {
+    "id": "fiche-4-4",
+    "category": "cat4",
+    "title": "Passation entre collègues",
+    "type": "guide",
+    "keywords": "équipe passation relève équipe",
+    "code": "",
+    "blocks": [
+      {
+        "kind": "steps",
+        "text": "Indiquer les tâches terminées et celles qui restent à faire.\nSignaler les ruptures, anomalies et demandes en attente.\nPréciser les priorités ou consignes du responsable."
+      },
+      {
+        "kind": "warning",
+        "text": "Ne pas transmettre de données personnelles dans City Assist."
+      }
+    ],
+    "status": "published",
+    "updated": "2026-12-08",
+    "note": "Transmettre ce qui reste à faire.",
+    "visibility": "public",
+    "starter": true
+  },
+  {
+    "id": "fiche-5-0",
+    "category": "cat5",
+    "title": "Accepter une commande",
+    "type": "guide",
+    "keywords": "uber tablette uber tablette commande accepter",
+    "code": "",
+    "blocks": [
+      {
+        "kind": "steps",
+        "text": "Repérer la nouvelle commande dans l’outil marchand.\nVérifier les informations nécessaires et suivre l’action proposée.\nOrganiser la préparation dans le délai indiqué."
+      },
+      {
+        "kind": "warning",
+        "text": "À compléter avec une capture anonymisée de la tablette : bouton, sonnerie et mode d’acceptation."
+      }
+    ],
+    "status": "draft",
+    "updated": "2026-12-08",
+    "note": "Repères généraux pour l’application Uber Eats.",
+    "visibility": "team",
+    "starter": true
+  },
+  {
+    "id": "fiche-5-1",
+    "category": "cat5",
+    "title": "Préparer une commande",
+    "type": "guide",
+    "keywords": "uber picking uber picking sac préparation",
+    "code": "",
+    "blocks": [
+      {
+        "kind": "steps",
+        "text": "Lire les articles et quantités demandés.\nPrélever les références exactes et vérifier l’état des produits.\nTraiter les ruptures via la fonction prévue, selon les consignes.\nVérifier le contenu du sac avec la commande, puis le préparer pour la remise."
+      },
+      {
+        "kind": "warning",
+        "text": "Respecter les conditions de conservation et ne pas inscrire de données clients dans la documentation."
+      }
+    ],
+    "status": "published",
+    "updated": "2026-12-08",
+    "note": "Checklist générale pour une commande Uber Eats.",
+    "visibility": "public",
+    "starter": true
+  },
+  {
+    "id": "fiche-5-2",
+    "category": "cat5",
+    "title": "Produit indisponible",
+    "type": "guide",
+    "keywords": "uber rupture remplacement uber rupture remplacement",
+    "code": "",
+    "blocks": [
+      {
+        "kind": "steps",
+        "text": "Vérifier la disponibilité réelle de la référence.\nConsulter l’option de rupture ou de remplacement dans l’outil.\nSuivre les instructions et prévenir un responsable si nécessaire."
+      },
+      {
+        "kind": "warning",
+        "text": "À compléter : boutons et règles de remplacement Uber Eats au magasin."
+      }
+    ],
+    "status": "draft",
+    "updated": "2026-12-08",
+    "note": "Ne pas remplacer un article sans suivre les options de la commande.",
+    "visibility": "team",
+    "starter": true
+  },
+  {
+    "id": "fiche-5-3",
+    "category": "cat5",
+    "title": "Remettre une commande au livreur",
+    "type": "guide",
+    "keywords": "uber retrait uber retrait livreur",
+    "code": "",
+    "blocks": [
+      {
+        "kind": "steps",
+        "text": "Vérifier la référence de commande selon le dispositif prévu.\nRemettre uniquement le sac correspondant.\nEffectuer la confirmation demandée par l’application au moment approprié."
+      },
+      {
+        "kind": "warning",
+        "text": "À compléter : contrôle exact de remise et écran de confirmation."
+      }
+    ],
+    "status": "draft",
+    "updated": "2026-12-08",
+    "note": "Vérifier la bonne commande avant de la remettre.",
+    "visibility": "team",
+    "starter": true
+  },
+  {
+    "id": "fiche-5-4",
+    "category": "cat5",
+    "title": "Livreur absent",
+    "type": "guide",
+    "keywords": "uber retard uber retard livreur",
+    "code": "",
+    "blocks": [
+      {
+        "kind": "steps",
+        "text": "Vérifier le statut de la commande dans l’application.\nMaintenir les produits dans les conditions de conservation requises.\nSuivre les options d’aide et signaler le retard au responsable."
+      },
+      {
+        "kind": "warning",
+        "text": "À compléter : méthode de contact et gestion des délais."
+      }
+    ],
+    "status": "draft",
+    "updated": "2026-12-08",
+    "note": "Utiliser les options d’assistance de la commande.",
+    "visibility": "team",
+    "starter": true
+  },
+  {
+    "id": "fiche-6-0",
+    "category": "cat6",
+    "title": "Accepter une commande",
+    "type": "guide",
+    "keywords": "deliveroo tablette deliveroo tablette accepter",
+    "code": "",
+    "blocks": [
+      {
+        "kind": "steps",
+        "text": "Repérer la commande dans l’outil marchand.\nVérifier les éléments de préparation.\nSuivre l’action proposée dans l’application."
+      },
+      {
+        "kind": "warning",
+        "text": "À compléter : écran et mode d’acceptation réel."
+      }
+    ],
+    "status": "draft",
+    "updated": "2026-12-08",
+    "note": "Guide à compléter pour Deliveroo.",
+    "visibility": "team",
+    "starter": true
+  },
+  {
+    "id": "fiche-6-1",
+    "category": "cat6",
+    "title": "Préparer une commande",
+    "type": "guide",
+    "keywords": "deliveroo picking deliveroo picking sac",
+    "code": "",
+    "blocks": [
+      {
+        "kind": "steps",
+        "text": "Lire les articles et quantités demandés.\nPrélever les références exactes et contrôler leur état.\nTraiter les ruptures selon les options autorisées.\nVérifier le sac avec la commande avant la remise."
+      },
+      {
+        "kind": "warning",
+        "text": "Respecter la conservation des aliments."
+      }
+    ],
+    "status": "published",
+    "updated": "2026-12-08",
+    "note": "Checklist générale pour Deliveroo.",
+    "visibility": "public",
+    "starter": true
+  },
+  {
+    "id": "fiche-6-2",
+    "category": "cat6",
+    "title": "Produit indisponible",
+    "type": "guide",
+    "keywords": "deliveroo rupture deliveroo rupture",
+    "code": "",
+    "blocks": [
+      {
+        "kind": "steps",
+        "text": "Vérifier la disponibilité de l’article.\nConsulter les actions proposées pour un article manquant.\nSuivre les consignes du magasin et de l’application."
+      },
+      {
+        "kind": "warning",
+        "text": "À compléter : options exactes et conditions de remplacement."
+      }
+    ],
+    "status": "draft",
+    "updated": "2026-12-08",
+    "note": "Utiliser le traitement de rupture prévu dans l’outil.",
+    "visibility": "team",
+    "starter": true
+  },
+  {
+    "id": "fiche-7-0",
+    "category": "cat7",
+    "title": "Dépôt d’un colis",
+    "type": "guide",
+    "keywords": "vinted envoyer vinted dépôt envoi",
+    "code": "",
+    "blocks": [
+      {
+        "kind": "steps",
+        "text": "Identifier le service et vérifier les consignes de dépôt affichées.\nEffectuer la vérification ou le scan demandé par l’outil.\nRanger le colis uniquement après la confirmation prévue."
+      },
+      {
+        "kind": "warning",
+        "text": "À compléter : écran, étiquette, rangement et confirmation. Ne jamais utiliser un numéro de colis réel dans un exemple."
+      }
+    ],
+    "status": "draft",
+    "updated": "2026-12-08",
+    "note": "Guide à compléter selon le dispositif Vinted Go du magasin.",
+    "visibility": "team",
+    "starter": true
+  },
+  {
+    "id": "fiche-7-1",
+    "category": "cat7",
+    "title": "Retrait d’un colis",
+    "type": "guide",
+    "keywords": "vinted récupérer vinted retrait récupération",
+    "code": "",
+    "blocks": [
+      {
+        "kind": "steps",
+        "text": "Consulter la demande dans le dispositif prévu.\nVérifier le colis et l’autorisation de retrait selon les instructions.\nConfirmer la remise au moment prévu."
+      },
+      {
+        "kind": "warning",
+        "text": "À compléter : procédure exacte, contrôle et écran."
+      }
+    ],
+    "status": "draft",
+    "updated": "2026-12-08",
+    "note": "Suivre le contrôle de remise prévu par Vinted Go.",
+    "visibility": "team",
+    "starter": true
+  },
+  {
+    "id": "fiche-7-2",
+    "category": "cat7",
+    "title": "Colis introuvable",
+    "type": "guide",
+    "keywords": "vinted problème vinted introuvable",
+    "code": "",
+    "blocks": [
+      {
+        "kind": "steps",
+        "text": "Vérifier le statut dans l’outil et la zone de rangement autorisée.\nDemander l’aide d’un collègue ou du responsable.\nUtiliser l’assistance prévue si nécessaire."
+      },
+      {
+        "kind": "warning",
+        "text": "À compléter : recherche et traitement d’un colis manquant."
+      }
+    ],
+    "status": "draft",
+    "updated": "2026-12-08",
+    "note": "Ne pas confirmer une remise si le colis n’a pas été retrouvé.",
+    "visibility": "team",
+    "starter": true
+  },
+  {
+    "id": "fiche-8-0",
+    "category": "cat8",
+    "title": "Réception des colis GLS",
+    "type": "guide",
+    "keywords": "gls livraison gls réception",
+    "code": "",
+    "blocks": [
+      {
+        "kind": "steps",
+        "text": "Vérifier que les colis correspondent à la réception prévue.\nEffectuer les contrôles et scans demandés par le dispositif.\nRanger les colis selon la procédure locale."
+      },
+      {
+        "kind": "warning",
+        "text": "À compléter : terminal, confirmation et gestion des écarts."
+      }
+    ],
+    "status": "draft",
+    "updated": "2026-12-08",
+    "note": "Guide à compléter selon le matériel du magasin.",
+    "visibility": "team",
+    "starter": true
+  },
+  {
+    "id": "fiche-8-1",
+    "category": "cat8",
+    "title": "Remise d’un colis GLS",
+    "type": "guide",
+    "keywords": "gls retrait gls retrait",
+    "code": "",
+    "blocks": [
+      {
+        "kind": "steps",
+        "text": "Identifier le colis correspondant à la demande.\nVérifier les justificatifs ou autorisations prévus par GLS.\nConfirmer la remise selon les instructions de l’outil."
+      },
+      {
+        "kind": "warning",
+        "text": "À compléter : contrôle exact et écran. Ne jamais contourner un contrôle."
+      }
+    ],
+    "status": "draft",
+    "updated": "2026-12-08",
+    "note": "Suivre strictement la procédure de remise.",
+    "visibility": "team",
+    "starter": true
+  },
+  {
+    "id": "fiche-8-3",
+    "category": "cat8",
+    "title": "Colis GLS introuvable",
+    "type": "guide",
+    "keywords": "gls problème gls colis problème",
+    "code": "",
+    "blocks": [
+      {
+        "kind": "steps",
+        "text": "Vérifier le statut et les emplacements autorisés.\nFaire remonter le problème au responsable.\nUtiliser les instructions d’assistance GLS."
+      },
+      {
+        "kind": "warning",
+        "text": "À compléter : méthode locale de recherche et contact."
+      }
+    ],
+    "status": "draft",
+    "updated": "2026-12-08",
+    "note": "Ne pas valider une remise non effectuée.",
+    "visibility": "team",
+    "starter": true
+  },
+  {
+    "id": "fiche-9-0",
+    "category": "cat9",
+    "title": "Contrôles de température",
+    "type": "guide",
+    "keywords": "froid frigo froid frigo température",
+    "code": "",
+    "blocks": [
+      {
+        "kind": "steps",
+        "text": "Identifier l’équipement et les produits concernés.\nUtiliser l’instrument et la méthode de relevé prévus.\nEnregistrer les mesures selon la procédure.\nSignaler immédiatement un écart et suivre les actions correctives validées."
+      },
+      {
+        "kind": "warning",
+        "text": "À compléter : seuils par produit, fréquence, outil et actions correctives. Ne pas inventer les températures."
+      },
+      {
+        "kind": "text",
+        "text": "Source officielle : Ministère de l’Agriculture"
+      },
+      {
+        "kind": "link",
+        "text": "https://agriculture.gouv.fr/securite-sanitaire-des-aliments-tout-sur-la-chaine-du-froid"
+      }
+    ],
+    "status": "draft",
+    "updated": "2026-12-08",
+    "note": "Suivre le plan de maîtrise sanitaire du magasin.",
+    "visibility": "team",
+    "starter": true
+  },
+  {
+    "id": "fiche-9-1",
+    "category": "cat9",
+    "title": "Nettoyer son espace de travail",
+    "type": "checklist",
+    "keywords": "hygiène nettoyage hygiène",
+    "code": "",
+    "blocks": [
+      {
+        "kind": "checklist",
+        "text": "Ranger le matériel et retirer les déchets dans les contenants prévus.\nNettoyer les surfaces selon le plan du magasin.\nUtiliser les produits autorisés conformément à leur étiquette.\nLaisser la zone propre et signaler tout danger."
+      },
+      {
+        "kind": "warning",
+        "text": "Ne jamais mélanger des produits de nettoyage. Respecter les consignes et protections prévues."
+      }
+    ],
+    "status": "published",
+    "updated": "2026-12-08",
+    "note": "Checklist de rangement et de propreté.",
+    "visibility": "public",
+    "starter": true
+  },
+  {
+    "id": "fiche-9-2",
+    "category": "cat9",
+    "title": "Produit abîmé ou suspect",
+    "type": "guide",
+    "keywords": "sécurité alimentaire emballage abîmé qualité sécurité",
+    "code": "",
+    "blocks": [
+      {
+        "kind": "steps",
+        "text": "Retirer le produit concerné de la vente et l’isoler selon les consignes.\nIdentifier la référence et la nature de l’anomalie.\nPrévenir le responsable pour décider du traitement adapté."
+      },
+      {
+        "kind": "warning",
+        "text": "Ne pas goûter ni remettre en rayon un produit suspect."
+      }
+    ],
+    "status": "published",
+    "updated": "2026-12-08",
+    "note": "Ne pas laisser un produit potentiellement dangereux en vente.",
+    "visibility": "public",
+    "starter": true
+  }
+]

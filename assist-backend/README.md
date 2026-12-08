@@ -7,3 +7,6 @@ Vérification après déploiement : https://city-ornano.fr/assist/api/session do
 
 ## V2.2 — accès libre et contenus protégés
 Consultation sans session ; nouvelles fiches publiques ou équipe, code article et blocs protégés indépendamment. Les fiches existantes sans visibilité explicite restent réservées à l'équipe jusqu'à modification. Les brouillons ne sont jamais renvoyés aux visiteurs ni à l'équipe, sauf intitulés des sujets de départ. Le serveur retire les contenus protégés (références photo et codes inclus) avant de répondre ; le flou visuel est constitué de lignes factices. Les titres, rubriques, mots-clés et résumés publics doivent rester non sensibles. Les visiteurs peuvent envoyer des propositions (limitation de fréquence), seuls les gestionnaires peuvent les lire. Les données très sensibles (mots de passe, données clients, codes de sécurité) ne doivent jamais être saisies. Version API 2.2.0.
+
+## V2.3 — premiers guides
+16 guides généraux publics, 25 brouillons préremplis. Les guides sont identifiés comme généraux et non validés localement. Migration automatique unique via starterVersion : seules les fiches identiques aux modèles d'origine sont enrichies, jamais les fiches déjà modifiées. Les codes caisse et les réglages spécifiques restent à renseigner. Le pack ne contient aucune donnée interne.
