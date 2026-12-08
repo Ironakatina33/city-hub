@@ -15,7 +15,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="./styles.css?v=4.1.0">
+  <link rel="stylesheet" href="./styles.css?v=4.1.1">
   <title>Ornano — City Hub</title>
 </head>
 <body>
@@ -37,6 +37,7 @@
       <nav class="top-nav" aria-label="Navigation">
         <a href="#applications">Applications</a>
         <a href="#raccourcis">Mes raccourcis</a>
+        <a href="/assist/">City Assist</a>
       </nav>
       <div class="top-actions">
         <button type="button" id="themeToggle" class="theme-toggle" aria-label="Activer le mode sombre" title="Changer le thème">
@@ -52,7 +53,7 @@
         <div class="intro-copy">
           <div class="intro-top"><span class="intro-label"><span class="intro-label-dot"></span>ESPACE MAGASIN</span><span class="intro-place">Mérignac / Ornano</span></div>
           <h1 id="introTitle">Tout le magasin.<br><span>En un clic.</span></h1>
-          <p>Le planning et les commandes, accessibles sans chercher.</p>
+          <p>Le planning, les commandes et les guides du magasin, accessibles sans chercher.</p>
         </div>
         <aside class="intro-hint" aria-label="Comment utiliser City Hub">
           <small>COMMENT ÇA MARCHE</small>
@@ -63,7 +64,8 @@
 
       <section class="applications" id="applications" aria-labelledby="appsTitle">
         <div class="section-heading"><h2 id="appsTitle">Ouvrir un outil</h2><span class="section-count" id="appCount">03 outils disponibles</span></div>
-        <div class="apps-grid" id="appsGrid" aria-live="polite"></div>
+        <div class="assist-direct"><a href="/assist/"><span class="assist-direct-icon" aria-hidden="true">?</span><span><strong>Besoin d’un coup de main ?</strong><small>City Assist · Codes caisse, guides et procédures</small></span><span class="assist-direct-arrow" aria-hidden="true">→</span></a></div>
+        <div class="apps-grid" id="appsGrid" aria-live="polite"><article class="app-card is-other"><a class="card-link" href="/assist/"><div class="card-shade"></div><div class="card-copy"><span class="card-pretitle">GUIDES &amp; PROCÉDURES</span><h3>City Assist</h3><p>Codes caisse, applications et réponses aux questions du quotidien.</p><span class="card-action">Trouver une réponse →</span></div></a></article></div>
         <p id="emptyState" class="empty-state" hidden>Aucune application disponible pour le moment.</p>
       </section>
 
@@ -99,7 +101,7 @@
     </form>
   </dialog>
 
-  <script src="./apps.js?v=4.1.0" defer></script>
-  <script src="./app.js?v=4.1.0" defer></script>
+  <script src="./apps.js?v=4.1.1" defer></script>
+  <script src="./app.js?v=4.1.1" defer></script>
 </body>
 </html>

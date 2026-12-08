@@ -376,3 +376,6 @@ html[data-theme=dark] .is-fresh .card-action{background:#effbf2;color:#17533b}
  .motion-ready .reveal{opacity:1!important;transform:none!important}
  .tap-ripple{display:none!important}
 }
+
+/* City Assist: permanent entry point, including without JavaScript. */
+.assist-direct{margin:0 0 16px}.assist-direct a{display:flex;align-items:center;gap:14px;padding:14px 18px;border:1px solid #5381a34d;background:#e8f2f9;color:#174768;border-radius:14px;text-decoration:none}.assist-direct a:hover{background:#dcebf6}.assist-direct-icon{display:grid;place-items:center;width:40px;height:40px;flex-shrink:0;border-radius:12px;background:#1a577f;color:white;font-size:23px;font-weight:800}.assist-direct strong,.assist-direct small{display:block}.assist-direct small{font-size:12px;opacity:.8}.assist-direct-arrow{margin-left:auto;font-size:23px}html[data-theme=dark] .assist-direct a{background:#1b3449;color:#d7eafb;border-color:#587891}.app-card.is-other{background:#244865}@media(min-width:1050px){.apps-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.app-card .card-copy{padding-left:22px;padding-right:22px}.app-card .card-copy h3{font-size:clamp(29px,3vw,42px)}}
