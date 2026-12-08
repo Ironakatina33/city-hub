@@ -72,3 +72,6 @@ Troisième outil : /assist/. Démonstration publique sans procédures internes. 
 
 ## V4.1.2 — Visuel City Assist
 La carte City Assist possède une photo de passage en caisse distincte, par Enkhjin photography, [Unsplash](https://unsplash.com/photos/grocery-items-are-being-scanned-at-the-checkout-counter-OlMCmakegVM), sous licence Unsplash. Illustration générique, pas le magasin Ornano. Accent bleu pétrole et dégradé pour la lisibilité.
+
+## V4.2 — City Assist partagé
+Le Worker City Hub contient désormais l’API City Assist et la configuration de provisionnement D1. Voir [City Assist V2](assist-backend/README.md). Les documents ne sont pas stockés dans GitHub.
