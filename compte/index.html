@@ -9,9 +9,9 @@
   <title>Mon compte · City Hub</title>
   <link rel="icon" href="../icons/favicon.svg">
   <link rel="stylesheet" href="../styles.css?v=4.4.0">
-  <link rel="stylesheet" href="./compte.css?v=3">
+  <link rel="stylesheet" href="./compte.css?v=4">
   <script src="../account-api.js?v=1" defer></script>
-  <script src="./compte.js?v=3" defer></script>
+  <script src="./compte.js?v=4" defer></script>
 </head>
 <body>
   <div class="site-shell">
@@ -43,6 +43,7 @@
           <button class="acct-btn" id="loginSubmit">Se connecter</button>
         </form>
         <p>Code oublié ? Andrew ou Antoine peut réinitialiser ton accès.</p>
+        <details id="bootstrapLogin" class="acct-details" hidden><summary>Administration · installation initiale</summary><p>Accès réservé à l’administrateur existant de City Équipe, pour activer Andrew et Antoine. Utilise ton ancien code administrateur, pas un PIN employé.</p><form id="bootstrapForm"><label>Compte administrateur <select name="login" required><option value="">Chargement…</option></select></label><label>Code administrateur <input name="pin" type="password" inputmode="numeric" autocomplete="current-password" pattern="[0-9]{6,10}" maxlength="10" required></label><button class="acct-btn">Configurer les responsables</button></form></details>
       </section>
 
       <section id="inviteView" class="acct-card acct-signin" hidden>
@@ -103,6 +104,7 @@
 
       <section id="gestion" class="acct-card acct-management" hidden>
         <h2 id="managementTitle">Gestion de l’équipe</h2>
+        <button id="bootstrapExit" class="acct-btn acct-secondary" type="button" hidden>Quitter l’administration initiale</button>
         <div id="setup" hidden>
           <h3>Configurer Andrew et Antoine</h3>
           <p>Sélectionne leurs profils. Si Antoine est absent, son profil peut être créé ici.</p>
