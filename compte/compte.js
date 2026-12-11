@@ -6,6 +6,8 @@
   const main = document.querySelector('main');
   const hash = api.invitation(location.hash);
   let token = hash?.[1] || null;
+  let activationLogin = hash?.[2] || null;
+  let selected = null;
   if (hash) history.replaceState(history.state, '', location.pathname + location.search);
   const openPlanning = new URLSearchParams(location.search).get('next') === 'planning';
   const registry = $('users');
@@ -52,6 +54,52 @@
     return api.request(path, {method, body, csrf: account?.csrf});
   }
 
+  function selectPerson(person) {
+    selected = person;
+    $('accountChoices').hidden = Boolean(person);
+    $('backChoice').hidden = !person;
+    $('loginForm').hidden = !person;
+    $('chooserHelp').textContent = person ? (person.enrolled ? 'Bienvenue !' : 'Configure ton premier accès.') : 'Choisis ton profil pour accéder à ton espace.';
+    if (!person) return;
+    const form = $('loginForm');
+    form.reset();
+    form.elements.login.value = person.login;
+    $('selectedName').textContent = person.name;
+    const field = form.elements.password;
+    const legacy = person.enrolled && !person.pin;
+    field.maxLength = legacy ? 128 : 4;
+    field.inputMode = legacy ? 'text' : 'numeric';
+    field.pattern = legacy ? '.*' : '[0-9]{4}';
+    $('loginLabel').firstChild.textContent = legacy ? 'Ancien mot de passe ' : 'Code PIN ';
+    $('firstAccess').hidden = person.enrolled;
+    form.elements.invitation.required = !person.enrolled;
+    $('loginSubmit').textContent = person.enrolled ? 'Se connecter' : 'Créer mon code';
+    field.focus();
+  }
+  async function loadChoices() {
+    const {profiles} = await api.request('profiles');
+    const list = $('accountChoices');
+    list.replaceChildren();
+    for (const person of profiles) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'account-choice';
+      const avatar = text('span', person.name.trim().split(/\s+/).slice(0,2).map(p=>p[0]).join('').toUpperCase());
+      avatar.className = 'profile-avatar';
+      const labels = document.createElement('span');
+      labels.append(text('strong',person.name),text('small',person.owner ? 'Responsable' : person.enrolled ? 'Employé' : 'Première connexion'));
+      button.append(avatar,labels);
+      button.addEventListener('click',()=>selectPerson(person));
+      list.append(button);
+    }
+    if (!profiles.length) list.append(text('p','Aucun compte disponible. Demande à Andrew ou Antoine de créer ton accès.'));
+    selectPerson(null);
+  }
+  $('backChoice').addEventListener('click',()=>selectPerson(null));
+  function pin(value) {
+    if (!/^\d{4}$/.test(value)) throw new Error('Choisis exactement quatre chiffres.');
+    return value;
+  }
   function render() {
     const user = account?.user;
     $('inviteView').hidden = !token;
@@ -98,7 +146,7 @@
 
   function showInvitation(person, invite) {
     $('inviteTitle').textContent = person.enrolled ? 'Lien de réinitialisation' : 'Lien de première connexion';
-    $('inviteRecipient').textContent = person.name + ' · ' + person.login + ' · Lien valable 48 h';
+    $('inviteRecipient').textContent = person.name + ' · Lien valable 48 h';
     $('inviteLink').value = invite;
     $('copyStatus').textContent = '';
     inviteDialog.showModal();
@@ -138,7 +186,7 @@
       const info = document.createElement('div');
       const status = person.active ? person.enrolled ? 'Compte activé' : person.invited ? 'Invitation en cours' : 'À inviter' : 'Accès suspendu';
       info.append(text('strong', person.name), text('small', [
-        person.login, person.owner ? 'Responsable' : null, status,
+        person.owner ? 'Responsable' : null, status,
       ].filter(Boolean).join(' · ')));
       const actions = document.createElement('div');
       actions.className = 'acct-buttons';
@@ -162,6 +210,7 @@
     account = await api.request('status');
     render();
     if (!$('gestion').hidden) await loadUsers();
+    if (!account.user && !token) await loadChoices();
   }
 
   function onSubmit(id, handler) {
@@ -179,16 +228,29 @@
     token = null;
     await reload();
     if (!account.user) throw new Error('Le navigateur n’a pas ouvert la session City Hub.');
-    if (openPlanning) location.replace(api.planning);
+    location.replace(openPlanning ? api.planning : '../');
   }
 
-  onSubmit('loginForm', async ({login, password}, form) => {
-    await signedIn('login', {login, proof: await api.proof(login, password)}, form);
+  onSubmit('loginForm', async ({login, password, invitation}, form) => {
+    if (!selected || selected.login !== login) throw new Error('Choisis ton profil.');
+    if (!selected.enrolled) {
+      let match;
+      try { match = api.invitation(new URL(invitation).hash); } catch {}
+      if (!match || match[2].toLowerCase() !== login.toLowerCase()) throw new Error('Le lien privé ne correspond pas à ce profil.');
+      token = match[1]; activationLogin = login;
+      $('inviteForm').elements.password.value = pin(password);
+      $('inviteForm').elements.confirm.value = '';
+      render();
+      $('inviteForm').elements.confirm.focus();
+      return;
+    }
+    const credential = selected.pin ? {pin:pin(password)} : {proof:await api.proof(login,password)};
+    await signedIn('login', {login,...credential}, form);
   });
   onSubmit('inviteForm', async ({password, confirm}, form) => {
     if (password !== confirm) throw new Error('Les mots de passe doivent être identiques.');
-    const login = hash[2];
-    await signedIn('activate', {token, login, proof: await api.proof(login, password)}, form);
+    const login = activationLogin;
+    await signedIn('activate', {token, login, pin:pin(password)}, form);
   });
   onSubmit('profileForm', async (values) => {
     await write('profile', 'PATCH', values);
@@ -198,8 +260,8 @@
   onSubmit('passwordForm', async ({current, password, confirm}, form) => {
     if (password !== confirm) throw new Error('Les mots de passe doivent être identiques.');
     const login = account.user.login;
-    const [previous, next] = await Promise.all([api.proof(login, current), api.proof(login, password)]);
-    await write('password', 'POST', {current:previous, proof:next});
+    const previous = /^\d{4}$/.test(current) ? {currentPin:current} : {current:await api.proof(login,current)};
+    await write('password', 'POST', {...previous,pin:pin(password)});
     form.reset();
     await reload();
     message('Mot de passe modifié. Les autres sessions ont été déconnectées.');
@@ -261,6 +323,7 @@
     token = null;
     $('inviteForm').reset();
     render();
+    guarded(loadChoices);
   });
   $('closeInvitation').addEventListener('click', () => inviteDialog.close());
   inviteDialog.addEventListener('close', () => { $('inviteLink').value = ''; });
