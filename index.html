@@ -15,7 +15,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="./styles.css?v=4.5.0">
+  <link rel="stylesheet" href="./styles.css?v=5.0.0">
   <title>Ornano — City Hub</title>
 </head>
 <body>
@@ -52,8 +52,8 @@
       <section class="intro" aria-labelledby="introTitle">
         <div class="intro-copy">
           <div class="intro-top"><span class="intro-label"><span class="intro-label-dot"></span>ESPACE MAGASIN</span><span class="intro-place">Mérignac / Ornano</span></div>
-          <h1 id="introTitle">Tout le magasin.<br><span>En un clic.</span></h1>
-          <p>Le planning, les commandes et les guides du magasin, accessibles sans chercher.</p>
+          <h1 id="introTitle">Bienvenue dans ton espace.</h1>
+          <p>Ton service, tes outils et ton équipe, au même endroit.</p>
         </div>
         <div class="hub-entry">
           <aside class="profile-card account-entry" aria-labelledby="accountTitle">
@@ -71,14 +71,14 @@
       </section>
 
       <section class="applications" id="applications" aria-labelledby="appsTitle">
-        <div class="section-heading"><h2 id="appsTitle">Ouvrir un outil</h2><span class="section-count" id="appCount">03 outils disponibles</span></div>
-        <div class="assist-direct"><a href="/assist/"><span class="assist-direct-icon" aria-hidden="true">?</span><span><strong>Besoin d’un coup de main ?</strong><small>City Assist · Codes caisse, guides et procédures</small></span><span class="assist-direct-arrow" aria-hidden="true">→</span></a></div>
+        <div class="section-heading"><h2 id="appsTitle">Tes applications</h2><span class="section-count" id="appCount">03 outils disponibles</span></div>
+        <div class="assist-direct" hidden><a href="/assist/"><span class="assist-direct-icon" aria-hidden="true">?</span><span><strong>Besoin d’un coup de main ?</strong><small>City Assist · Codes caisse, guides et procédures</small></span><span class="assist-direct-arrow" aria-hidden="true">→</span></a></div>
         <div class="apps-grid" id="appsGrid" aria-live="polite"><article class="app-card is-other"><a class="card-link" href="/assist/"><div class="card-shade"></div><div class="card-copy"><span class="card-pretitle">GUIDES &amp; PROCÉDURES</span><h3>City Assist</h3><p>Codes caisse, applications et réponses aux questions du quotidien.</p><span class="card-action">Trouver une réponse →</span></div></a></article></div>
         <p id="emptyState" class="empty-state" hidden>Aucune application disponible pour le moment.</p>
       </section>
 
       <section class="shortcuts" id="raccourcis" aria-labelledby="shortcutsTitle">
-        <div class="shortcuts-header"><div><h2 id="shortcutsTitle">Mes raccourcis</h2><p>Vos liens favoris, enregistrés sur cet appareil.</p></div><button class="add-shortcut" id="addShortcutButton" type="button"><span aria-hidden="true">＋</span> Ajouter</button></div>
+        <div class="shortcuts-header"><div><h2 id="shortcutsTitle">Mes raccourcis</h2><p>Tes liens favoris, enregistrés sur cet appareil.</p></div><button class="add-shortcut" id="addShortcutButton" type="button"><span aria-hidden="true">＋</span> Ajouter</button></div>
         <div class="personal-shortcuts" id="personalShortcuts"></div>
       </section>
     </main>
@@ -112,6 +112,6 @@
   <script src="./apps.js?v=4.4.0" defer></script>
   <script src="./app.js?v=4.4.0" defer></script>
   <script src="./account-api.js?v=1" defer></script>
-  <script src="./access.js?v=2" defer></script>
+  <script src="./access.js?v=3" defer></script>
 </body>
 </html>
