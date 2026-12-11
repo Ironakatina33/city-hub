@@ -54,6 +54,33 @@
     return api.request(path, {method, body, csrf: account?.csrf});
   }
 
+  async function legacyRequest(path, body, csrf) {
+    const headers = {};
+    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    if (csrf) headers['X-CSRF-Token'] = csrf;
+    const response = await fetch(new URL('api/' + path, api.planning), {
+      method: body === undefined ? 'GET' : 'POST',
+      headers, credentials:'include', cache:'no-store', redirect:'error',
+      body:body === undefined ? undefined : JSON.stringify(body),
+      signal:AbortSignal.timeout(15000)
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || 'Accès administrateur indisponible.');
+    return data;
+  }
+  async function loadBootstrap() {
+    const select = $('bootstrapForm').elements.login;
+    select.replaceChildren(new Option('Choisir un administrateur',''));
+    const {profiles} = await legacyRequest('profiles');
+    for (const person of profiles.filter(p=>p.role === 'admin' && typeof p.login === 'string')) {
+      select.append(new Option(person.name,person.login));
+    }
+    if (select.options.length === 2) select.selectedIndex = 1;
+    if (select.options.length === 1) select.options[0].text = 'Aucun administrateur existant';
+  }
+  $('bootstrapLogin').addEventListener('toggle',()=>{
+    if ($('bootstrapLogin').open) guarded(loadBootstrap);
+  });
   function selectPerson(person) {
     selected = person;
     $('accountChoices').hidden = Boolean(person);
@@ -92,7 +119,7 @@
       button.addEventListener('click',()=>selectPerson(person));
       list.append(button);
     }
-    if (!profiles.length) list.append(text('p','Aucun compte disponible. Demande à Andrew ou Antoine de créer ton accès.'));
+    if (!profiles.length) list.append(text('p','Aucun compte disponible. Pour la première installation, utilise Administration ci-dessous. Sinon, contacte Andrew ou Antoine.'));
     selectPerson(null);
   }
   $('backChoice').addEventListener('click',()=>selectPerson(null));
@@ -103,9 +130,11 @@
   function render() {
     const user = account?.user;
     $('inviteView').hidden = !token;
-    $('loginView').hidden = Boolean(token || user);
+    $('loginView').hidden = Boolean(token || user || account?.bootstrap);
+    $('bootstrapLogin').hidden = Boolean(token || user || account?.bootstrap || account?.required);
     $('accountView').hidden = !user || Boolean(token);
     $('gestion').hidden = !(account?.bootstrap || user?.owner) || Boolean(token);
+    $('bootstrapExit').hidden = !account?.bootstrap || Boolean(token);
     $('managementTitle').textContent = user?.owner ? 'Gestion de l’équipe' : 'Activation des comptes patrons';
     $('createEmployee').hidden = !user?.owner;
     $('enforce').hidden = !user?.owner || account.required;
@@ -210,7 +239,7 @@
     account = await api.request('status');
     render();
     if (!$('gestion').hidden) await loadUsers();
-    if (!account.user && !token) await loadChoices();
+    if (!account.user && !token && !account.bootstrap) await loadChoices();
   }
 
   function onSubmit(id, handler) {
@@ -231,6 +260,19 @@
     location.replace(openPlanning ? api.planning : '../');
   }
 
+  onSubmit('bootstrapForm', async ({login,pin},form) => {
+    await legacyRequest('login',{login,pin});
+    form.reset();
+    await reload();
+    if (!account.bootstrap) {
+      const current = await legacyRequest('me');
+      if (current.user?.role === 'admin' && current.csrf) await legacyRequest('logout',{},current.csrf);
+      await reload();
+      throw new Error('L’installation initiale est déjà terminée. Connecte-toi avec ton compte City Hub.');
+    }
+    $('bootstrapLogin').open = false;
+    message('Accès administrateur vérifié. Configure Andrew et Antoine ci-dessous.');
+  });
   onSubmit('loginForm', async ({login, password, invitation}, form) => {
     if (!selected || selected.login !== login) throw new Error('Choisis ton profil.');
     if (!selected.enrolled) {
@@ -313,6 +355,12 @@
     await write('require', 'POST');
     await reload();
     message('La connexion est désormais obligatoire.');
+  }));
+  $('bootstrapExit').addEventListener('click',()=>guarded(async()=>{
+    const current=await legacyRequest('me');
+    if(current.csrf) await legacyRequest('logout',{},current.csrf);
+    await reload();
+    message('Accès administrateur fermé.');
   }));
   $('logout').addEventListener('click', () => guarded(async () => {
     await write('logout', 'POST');
