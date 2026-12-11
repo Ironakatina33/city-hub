@@ -9,7 +9,9 @@
   let activationLogin = hash?.[2] || null;
   let selected = null;
   if (hash) history.replaceState(history.state, '', location.pathname + location.search);
-  const openPlanning = new URLSearchParams(location.search).get('next') === 'planning';
+  const next = new URLSearchParams(location.search).get('next');
+  const destination = ({planning:api.planning,fle:'https://fle.city-ornano.fr/',assist:'/assist/'})[next] || '../';
+  const openPlanning = ['planning','fle','assist'].includes(next);
   const registry = $('users');
   const notice = $('notice');
   const inviteDialog = $('inviteDialog');
@@ -23,6 +25,8 @@
     }
   } catch {}
 
+  $('accountTheme').addEventListener('click',()=>{const theme=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=theme;try{localStorage.setItem('cityhub.theme.v1',JSON.stringify(theme));}catch{}});
+  $('profileSearch').addEventListener('input',()=>{const value=$('profileSearch').value.toLocaleLowerCase('fr').trim();for(const button of $('accountChoices').querySelectorAll('button'))button.hidden=!button.textContent.toLocaleLowerCase('fr').includes(value);});
   function message(value = '', error = false) {
     notice.textContent = value;
     notice.dataset.error = String(error);
@@ -84,6 +88,8 @@
   function selectPerson(person) {
     selected = person;
     $('accountChoices').hidden = Boolean(person);
+    $('profileSearchLabel').hidden = Boolean(person);
+    if (!person) {$('profileSearch').value='';for(const button of $('accountChoices').querySelectorAll('button'))button.hidden=false;}
     $('backChoice').hidden = !person;
     $('loginForm').hidden = !person;
     $('chooserHelp').textContent = person ? (person.enrolled ? 'Bienvenue !' : 'Configure ton premier accès.') : 'Choisis ton profil pour accéder à ton espace.';
@@ -257,7 +263,7 @@
     token = null;
     await reload();
     if (!account.user) throw new Error('Le navigateur n’a pas ouvert la session City Hub.');
-    location.replace(openPlanning ? api.planning : '../');
+    location.replace(destination);
   }
 
   onSubmit('bootstrapForm', async ({login,pin},form) => {
@@ -389,7 +395,7 @@
     try {
       await reload();
       message();
-      if (openPlanning && account.user && !token) location.replace(api.planning);
+      if (openPlanning && account.user && !token) location.replace(destination);
     } catch {
       message('Impossible de vérifier la session. Réessaie dans un instant.', true);
       $('retry').hidden = false;
