@@ -1,4 +1,5 @@
-(()=>{"use strict";
+(async()=>{"use strict";
+if(!await window.CityHubGate?.ready)return;
 const $=s=>document.querySelector(s), E=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e},clone=x=>JSON.parse(JSON.stringify(x)),uid=()=>globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2);
 const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,""), read=(k,f)=>{try{return JSON.parse(localStorage.getItem("cityassist."+k))??f}catch{return f}},save=(k,v)=>{try{localStorage.setItem("cityassist."+k,JSON.stringify(v))}catch{}};
 let demo=clone(window.CITY_ASSIST_SEED),state=clone(demo),mode="loading",role="",setupRequired=false,rev=0,view="home",query="",current=null,favs=read("favorites",[]),recent=read("recent",[]),checks={},blocks=[],busy=false;
