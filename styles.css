@@ -419,3 +419,6 @@ html[data-access=checking] .applications,
 html[data-access=checking] .shortcuts,
 html[data-access=checking] .top-nav{display:none}
 @media(max-width:700px){.hub-entry{margin-top:18px}}
+
+/* Tableau de bord personnel */
+.next-service{border-top:1px solid rgba(127,127,127,.23);margin-top:16px;padding-top:14px;display:grid;gap:6px}.next-service[hidden]{display:none}.next-service>span{font-size:10px;font-weight:800;letter-spacing:.13em;color:inherit;opacity:.72}.next-service>strong{font-size:18px;text-transform:capitalize;line-height:1.3}.next-service>p{font-size:19px;font-weight:750;margin:0}.next-service>a{font-size:13px;font-weight:700;margin:4px 0 8px;color:inherit;text-decoration:underline;text-underline-offset:3px}html[data-access=checking] .intro-copy,html[data-access=locked] .intro-copy{visibility:hidden}html[data-access=checking] #nextService,html[data-access=locked] #nextService{display:none}
