@@ -4,7 +4,7 @@
   const api = window.CityAccounts;
   const $ = id => document.getElementById(id);
   const main = document.querySelector('main');
-  const hash = /^#invitation=([a-f0-9]{64})$/.exec(location.hash);
+  const hash = api.invitation(location.hash);
   let token = hash?.[1] || null;
   if (hash) history.replaceState(history.state, '', location.pathname + location.search);
   const openPlanning = new URLSearchParams(location.search).get('next') === 'planning';
@@ -170,10 +170,13 @@
     if (openPlanning) location.replace(api.planning);
   }
 
-  onSubmit('loginForm', (values, form) => signedIn('login', values, form));
+  onSubmit('loginForm', async ({login, password}, form) => {
+    await signedIn('login', {login, proof: await api.proof(login, password)}, form);
+  });
   onSubmit('inviteForm', async ({password, confirm}, form) => {
     if (password !== confirm) throw new Error('Les mots de passe doivent être identiques.');
-    await signedIn('activate', {token, password}, form);
+    const login = hash[2];
+    await signedIn('activate', {token, login, proof: await api.proof(login, password)}, form);
   });
   onSubmit('profileForm', async (values) => {
     await write('profile', 'PATCH', values);
@@ -182,7 +185,9 @@
   });
   onSubmit('passwordForm', async ({current, password, confirm}, form) => {
     if (password !== confirm) throw new Error('Les mots de passe doivent être identiques.');
-    await write('password', 'POST', {current, password});
+    const login = account.user.login;
+    const [previous, next] = await Promise.all([api.proof(login, current), api.proof(login, password)]);
+    await write('password', 'POST', {current:previous, proof:next});
     form.reset();
     await reload();
     message('Mot de passe modifié. Les autres sessions ont été déconnectées.');

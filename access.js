@@ -4,7 +4,7 @@
   const mode = document.getElementById('accessMessage');
   const entry = document.getElementById('accountLink');
   const retry = document.getElementById('accessRetry');
-  const invite = /^#invitation=([a-f0-9]{64})$/.exec(location.hash);
+  const invite = window.CityAccounts.invitation(location.hash);
   if (invite) {
     location.replace('./compte/' + invite[0]);
     return;

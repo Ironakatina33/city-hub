@@ -2,8 +2,24 @@
   'use strict';
   const origin = 'https://planning.city-ornano.fr';
   const base = origin + '/api/hub/accounts/';
+  const encoder = new TextEncoder();
+
+  async function proof(login, password) {
+    const length = Array.from(password).length;
+    if (length < 15 || length > 128 || !password.trim()) {
+      throw new Error('Choisis un mot de passe de 15 à 128 caractères.');
+    }
+    const key = await crypto.subtle.importKey('raw', encoder.encode(password), 'PBKDF2', false, ['deriveBits']);
+    const result = await crypto.subtle.deriveBits({
+      name: 'PBKDF2', hash: 'SHA-256',
+      salt: encoder.encode('city-ornano.fr:accounts:v1:' + login.trim().toLowerCase()), iterations: 600000,
+    }, key, 256);
+    return Array.from(new Uint8Array(result), byte => byte.toString(16).padStart(2, '0')).join('');
+  }
+
   window.CityAccounts = {
-    base,
+    base, proof,
+    invitation: hash => /^#invitation=([a-f0-9]{64})&login=([a-z0-9._-]{2,32})$/i.exec(hash),
     planning: origin + '/',
     async request(path, options = {}) {
       const {method = 'GET', body, csrf} = options;
