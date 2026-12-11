@@ -19,6 +19,8 @@ jobs:
           node --check compte/compte.js
           node --check app.js
           node --check service-worker.js
+          node --check assist/hub-gate.js
+          node --check assist/app.js
       - name: Vérifier les identifiants HTML utilisés par les scripts
         run: |
           node --input-type=module <<'JS'
