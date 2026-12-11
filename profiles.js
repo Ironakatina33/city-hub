@@ -98,7 +98,9 @@
     planningLink.href = planningURL();
     planningLink.firstChild.textContent = session ? 'Ouvrir City Équipe ' : 'Mes horaires ';
     planningLink.hidden = !person;
-    if (planningCard) planningCard.href = ready ? planningURL() : planning + '/';
+    if (planningCard && document.documentElement.dataset.access === 'preview') {
+      planningCard.href = ready ? planningURL() : planning + '/';
+    }
   }
 
   function renderDialog() {
@@ -206,7 +208,7 @@
     list.firstElementChild?.focus();
   });
   planningCard?.addEventListener('click', event => {
-    if (!ready || session || consultation || event.button !== 0 ||
+    if (document.documentElement.dataset.access !== 'preview' || !ready || session || consultation || event.button !== 0 ||
         event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     showProfiles(true);
@@ -237,6 +239,7 @@
       consultation = null;
       rememberedProfile(null);
       finishSelection();
+      window.dispatchEvent(new Event('city-legacy-session'));
     } catch (error) {
       setStatus(error instanceof TypeError ? 'City Équipe est momentanément inaccessible.' : error.message);
     } finally {
@@ -261,6 +264,7 @@
       rememberedProfile(null);
       setStatus();
       renderCard();
+      window.dispatchEvent(new Event('city-legacy-session'));
     } catch {
       setStatus('Impossible de fermer la session. Réessayez.');
     } finally {
@@ -274,5 +278,6 @@
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && !dialog.open) refresh();
   });
+  window.addEventListener('city-account-access', renderCard);
   refresh();
 })();

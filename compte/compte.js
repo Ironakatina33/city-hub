@@ -1,0 +1,272 @@
+(() => {
+  'use strict';
+
+  const api = window.CityAccounts;
+  const $ = id => document.getElementById(id);
+  const main = document.querySelector('main');
+  const hash = /^#invitation=([a-f0-9]{64})$/.exec(location.hash);
+  let token = hash?.[1] || null;
+  if (hash) history.replaceState(history.state, '', location.pathname + location.search);
+  const openPlanning = new URLSearchParams(location.search).get('next') === 'planning';
+  const registry = $('users');
+  const notice = $('notice');
+  const inviteDialog = $('inviteDialog');
+  let account = null;
+  let busy = false;
+  let photoUrl = null;
+
+  try {
+    if (JSON.parse(localStorage.getItem('cityhub.theme.v1')) === 'dark') {
+      document.documentElement.dataset.theme = 'dark';
+    }
+  } catch {}
+
+  function message(value = '', error = false) {
+    notice.textContent = value;
+    notice.dataset.error = String(error);
+  }
+
+  function text(tag, value) {
+    const element = document.createElement(tag);
+    element.textContent = value;
+    return element;
+  }
+
+  async function guarded(action) {
+    if (busy) return;
+    busy = true;
+    const buttons = [...main.querySelectorAll('button:not(:disabled)')];
+    for (const button of buttons) button.disabled = true;
+    message();
+    try { await action(); }
+    catch (error) {
+      message(error instanceof TypeError || error.name === 'TimeoutError' ? 'City Hub est momentanément indisponible.' : error.message, true);
+      window.scrollTo({top: 0, behavior: 'instant'});
+    } finally {
+      busy = false;
+      for (const button of buttons) button.disabled = false;
+    }
+  }
+
+  function write(path, method, body) {
+    return api.request(path, {method, body, csrf: account?.csrf});
+  }
+
+  function render() {
+    const user = account?.user;
+    $('inviteView').hidden = !token;
+    $('loginView').hidden = Boolean(token || user);
+    $('accountView').hidden = !user || Boolean(token);
+    $('gestion').hidden = !(account?.bootstrap || user?.owner) || Boolean(token);
+    $('enforce').hidden = !user?.owner || account.required;
+    $('retry').hidden = true;
+    if (!user) return;
+
+    $('accountName').textContent = user.name;
+    $('accountLogin').textContent = user.login + (user.owner ? ' · Responsable' : '');
+    $('profileForm').elements.email.value = user.email;
+    $('profileForm').elements.phone.value = user.phone;
+    $('removePhoto').hidden = !user.hasPhoto;
+    $('initials').textContent = user.name.trim().split(/\s+/).slice(0, 2)
+      .map(word => Array.from(word)[0]).join('').toLocaleUpperCase('fr');
+    if (photoUrl) URL.revokeObjectURL(photoUrl);
+    photoUrl = null;
+    if (user.hasPhoto) showPhoto(user);
+  }
+
+  async function showPhoto(user) {
+    try {
+      const blob = await api.request('photo');
+      if (account?.user !== user) return;
+      photoUrl = URL.createObjectURL(blob);
+      const photo = new Image();
+      photo.alt = '';
+      photo.src = photoUrl;
+      $('initials').append(photo);
+    } catch {}
+  }
+
+  function actionButton(label, action, primary = false) {
+    const button = text('button', label);
+    button.type = 'button';
+    button.className = 'acct-btn' + (primary ? '' : ' acct-secondary');
+    button.addEventListener('click', () => guarded(action));
+    return button;
+  }
+
+  async function openInvite(person) {
+    const {invite} = await write('users/' + person.id + '/invite', 'POST');
+    $('inviteRecipient').textContent = person.name + ' · ' + person.login + ' · Lien valable 48 h';
+    $('inviteLink').value = invite;
+    $('copyStatus').textContent = '';
+    inviteDialog.showModal();
+    $('inviteLink').select();
+    await loadUsers();
+  }
+
+  function ownerOptions(users, name) {
+    const select = $('ownerForm').elements[name];
+    select.replaceChildren(new Option('Choisir', ''));
+    for (const person of users) {
+      if (person.active && person.name.trim().split(/\s+/)[0].toLocaleLowerCase('fr') === name) {
+        select.append(new Option(person.name + ' · ' + person.login, String(person.id)));
+      }
+    }
+    if (select.options.length === 2) select.selectedIndex = 1;
+  }
+
+  async function loadUsers() {
+    const {users, ownersConfigured} = await api.request('users');
+    $('setup').hidden = ownersConfigured || !account.bootstrap;
+    if (!$('setup').hidden) {
+      ownerOptions(users, 'andrew');
+      ownerOptions(users, 'antoine');
+    }
+    registry.replaceChildren();
+    for (const person of users) {
+      const item = document.createElement('li');
+      const info = document.createElement('div');
+      const status = person.active ? person.enrolled ? 'Compte activé' : person.invited ? 'Invitation en cours' : 'À inviter' : 'Accès suspendu';
+      info.append(text('strong', person.name), text('small', [
+        person.login, person.owner ? 'Responsable' : null, status,
+      ].filter(Boolean).join(' · ')));
+      const actions = document.createElement('div');
+      actions.className = 'acct-buttons';
+      if (person.active) actions.append(actionButton(person.enrolled ? 'Créer un lien de réinitialisation' : 'Créer un lien', async () => {
+        if (person.enrolled && !confirm('Créer un nouveau lien d’activation pour ' + person.name + ' ?')) return;
+        await openInvite(person);
+      }, true));
+      if (!person.owner) actions.append(actionButton(person.active ? 'Suspendre' : 'Réactiver', async () => {
+        if (person.active && !confirm('Suspendre l’accès de ' + person.name + ' ?')) return;
+        await write('users/' + person.id, 'PATCH', {active: !person.active});
+        await loadUsers();
+      }));
+      item.append(info, actions);
+      registry.append(item);
+    }
+  }
+
+  async function reload() {
+    account = await api.request('status');
+    render();
+    if (!$('gestion').hidden) await loadUsers();
+  }
+
+  function onSubmit(id, handler) {
+    $(id).addEventListener('submit', event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const values = Object.fromEntries(new FormData(form));
+      guarded(() => handler(values, form));
+    });
+  }
+
+  async function signedIn(path, body, form) {
+    await write(path, 'POST', body);
+    form.reset();
+    token = null;
+    await reload();
+    if (!account.user) throw new Error('Le navigateur n’a pas ouvert la session City Hub.');
+    if (openPlanning) location.replace(api.planning);
+  }
+
+  onSubmit('loginForm', (values, form) => signedIn('login', values, form));
+  onSubmit('inviteForm', async ({password, confirm}, form) => {
+    if (password !== confirm) throw new Error('Les mots de passe doivent être identiques.');
+    await signedIn('activate', {token, password}, form);
+  });
+  onSubmit('profileForm', async (values) => {
+    await write('profile', 'PATCH', values);
+    await reload();
+    message('Coordonnées enregistrées.');
+  });
+  onSubmit('passwordForm', async ({current, password, confirm}, form) => {
+    if (password !== confirm) throw new Error('Les mots de passe doivent être identiques.');
+    await write('password', 'POST', {current, password});
+    form.reset();
+    await reload();
+    message('Mot de passe modifié. Les autres sessions ont été déconnectées.');
+  });
+
+  async function jpeg(file) {
+    if (!file.size || file.size > 8 * 1024 * 1024) throw new Error('Choisis une image de 8 Mo maximum.');
+    let image;
+    try { image = await createImageBitmap(file); }
+    catch { throw new Error('Impossible d’ouvrir cette photo. Essaie un JPEG, PNG ou WebP.'); }
+    try {
+      const size = Math.min(image.width, image.height);
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = Math.min(size, 512);
+      const context = canvas.getContext('2d', {alpha:false});
+      context.drawImage(image, (image.width - size) / 2, (image.height - size) / 2,
+        size, size, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.86));
+      if (!blob) throw new Error('Impossible de convertir cette photo.');
+      return blob;
+    } finally { image.close(); }
+  }
+
+  onSubmit('photoForm', async ({photo}, form) => {
+    await write('photo', 'PUT', await jpeg(photo));
+    form.reset();
+    await reload();
+    message('Photo enregistrée.');
+  });
+  $('removePhoto').addEventListener('click', () => guarded(async () => {
+    await write('photo', 'DELETE');
+    await reload();
+    message('Photo retirée.');
+  }));
+  onSubmit('ownerForm', async values => {
+    await write('owners', 'POST', values);
+    await reload();
+    message('Andrew et Antoine peuvent maintenant recevoir leur invitation.');
+  });
+  onSubmit('createForm', async (values, form) => {
+    await write('users', 'POST', values);
+    form.reset();
+    await loadUsers();
+    message('Profil ajouté. Tu peux créer son lien d’invitation.');
+  });
+  $('enforceButton').addEventListener('click', () => guarded(async () => {
+    if (!confirm('Activer la connexion obligatoire pour les membres de l’équipe ?')) return;
+    await write('require', 'POST');
+    await reload();
+    message('La connexion est désormais obligatoire.');
+  }));
+  $('logout').addEventListener('click', () => guarded(async () => {
+    await write('logout', 'POST');
+    await reload();
+    message('Tu es déconnecté.');
+  }));
+  $('cancelInvite').addEventListener('click', () => {
+    token = null;
+    $('inviteForm').reset();
+    render();
+  });
+  $('closeInvitation').addEventListener('click', () => inviteDialog.close());
+  inviteDialog.addEventListener('close', () => { $('inviteLink').value = ''; });
+  $('copyLink').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText($('inviteLink').value);
+      $('copyStatus').textContent = 'Lien copié.';
+    } catch {
+      $('inviteLink').select();
+      $('copyStatus').textContent = 'Le lien est sélectionné. Copie-le depuis le champ.';
+    }
+  });
+
+  async function start() {
+    try {
+      await reload();
+      message();
+      if (openPlanning && account.user && !token) location.replace(api.planning);
+    } catch {
+      message('Impossible de vérifier la session. Réessaie dans un instant.', true);
+      $('retry').hidden = false;
+    }
+  }
+
+  $('retry').addEventListener('click', start);
+  start();
+})();

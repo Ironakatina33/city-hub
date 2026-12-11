@@ -408,3 +408,14 @@ html[data-theme=dark] .is-fresh .card-action{background:#effbf2;color:#17533b}
 
 /* V4.1.2 — separate City Assist photography and identity. */
 .app-card.is-other{background:#154c59}.is-other .card-link{background-image:linear-gradient(180deg,rgba(8,41,52,.16),rgba(7,31,43,.9)),url("https://images.unsplash.com/photo-1752057120386-940a3080750e?auto=format&fit=crop&w=1400&q=83");background-size:cover;background-position:center 45%}.is-other .card-image{object-position:center 45%}.is-other .card-shade{background:linear-gradient(180deg,rgba(7,38,53,.28) 0%,rgba(7,38,53,.06) 26%,rgba(7,38,53,.46) 53%,rgba(7,31,43,.94) 100%)}.app-card.is-other:after{background:#5fc8c0}.is-other .card-action{color:#174c59}.app-card.is-other:hover .card-action{background:#e5f7f5}
+
+.hub-entry{display:grid;gap:10px;min-width:0}
+.hub-entry .profile-card{margin-top:0}
+html:not([data-access=preview]) .legacy-profile{display:none}
+html[data-access=locked] .applications,
+html[data-access=locked] .shortcuts,
+html[data-access=locked] .top-nav,
+html[data-access=checking] .applications,
+html[data-access=checking] .shortcuts,
+html[data-access=checking] .top-nav{display:none}
+@media(max-width:700px){.hub-entry{margin-top:18px}}

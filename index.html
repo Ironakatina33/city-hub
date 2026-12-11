@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" data-access="checking">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -15,7 +15,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="./styles.css?v=4.3.0">
+  <link rel="stylesheet" href="./styles.css?v=4.4.0">
   <title>Ornano — City Hub</title>
 </head>
 <body>
@@ -55,7 +55,18 @@
           <h1 id="introTitle">Tout le magasin.<br><span>En un clic.</span></h1>
           <p>Le planning, les commandes et les guides du magasin, accessibles sans chercher.</p>
         </div>
-        <aside class="profile-card" aria-labelledby="profileTitle">
+        <div class="hub-entry">
+          <aside class="profile-card account-entry" aria-labelledby="accountTitle">
+            <div class="profile-card-heading">
+              <span class="profile-avatar" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2a7.5 7.5 0 0 1 15 0v2"/></svg>
+              </span>
+              <div><h2 id="accountTitle">Mon compte</h2><p id="accessMessage" role="status">Vérification de la session…</p></div>
+            </div>
+            <a class="profile-primary" id="accountLink" href="./compte/" hidden>Se connecter</a>
+            <button class="profile-primary" id="accessRetry" type="button" hidden>Réessayer</button>
+          </aside>
+          <aside class="profile-card legacy-profile" aria-labelledby="profileTitle">
           <div class="profile-card-heading">
             <span id="currentAvatar" class="profile-avatar" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2a7.5 7.5 0 0 1 15 0v2"/></svg>
@@ -64,7 +75,8 @@
           </div>
           <a class="profile-primary" id="profilePlanning" href="https://planning.city-ornano.fr/" hidden>Mes horaires <span aria-hidden="true">→</span></a>
           <button class="profile-primary" id="profileOpen" type="button">Choisir mon profil <span aria-hidden="true">→</span></button>
-        </aside>
+          </aside>
+        </div>
       </section>
 
       <section class="applications" id="applications" aria-labelledby="appsTitle">
@@ -130,8 +142,10 @@
     </form>
   </dialog>
 
-  <script src="./apps.js?v=4.3.0" defer></script>
-  <script src="./app.js?v=4.3.0" defer></script>
-  <script src="./profiles.js?v=4.3.0" defer></script>
+  <script src="./apps.js?v=4.4.0" defer></script>
+  <script src="./app.js?v=4.4.0" defer></script>
+  <script src="./account-api.js?v=1" defer></script>
+  <script src="./access.js?v=1" defer></script>
+  <script src="./profiles.js?v=4.4.0" defer></script>
 </body>
 </html>
