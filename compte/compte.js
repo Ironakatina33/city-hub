@@ -58,6 +58,8 @@
     $('loginView').hidden = Boolean(token || user);
     $('accountView').hidden = !user || Boolean(token);
     $('gestion').hidden = !(account?.bootstrap || user?.owner) || Boolean(token);
+    $('managementTitle').textContent = user?.owner ? 'Gestion de l’équipe' : 'Activation des comptes patrons';
+    $('createEmployee').hidden = !user?.owner;
     $('enforce').hidden = !user?.owner || account.required;
     $('retry').hidden = true;
     if (!user) return;
@@ -94,13 +96,18 @@
     return button;
   }
 
-  async function openInvite(person) {
-    const {invite} = await write('users/' + person.id + '/invite', 'POST');
+  function showInvitation(person, invite) {
+    $('inviteTitle').textContent = person.enrolled ? 'Lien de réinitialisation' : 'Lien de première connexion';
     $('inviteRecipient').textContent = person.name + ' · ' + person.login + ' · Lien valable 48 h';
     $('inviteLink').value = invite;
     $('copyStatus').textContent = '';
     inviteDialog.showModal();
     $('inviteLink').select();
+  }
+
+  async function openInvite(person) {
+    const {invite} = await write('users/' + person.id + '/invite', 'POST');
+    showInvitation(person, invite);
     await loadUsers();
   }
 
@@ -108,9 +115,12 @@
     const select = $('ownerForm').elements[name];
     select.replaceChildren(new Option('Choisir', ''));
     for (const person of users) {
-      if (person.active && person.name.trim().split(/\s+/)[0].toLocaleLowerCase('fr') === name) {
+      if ((person.active || name === 'antoine') && person.name.trim().split(/\s+/)[0].toLocaleLowerCase('fr') === name) {
         select.append(new Option(person.name + ' · ' + person.login, String(person.id)));
       }
+    }
+    if (name === 'antoine' && select.options.length === 1) {
+      select.append(new Option('Créer le profil Antoine', 'new'));
     }
     if (select.options.length === 2) select.selectedIndex = 1;
   }
@@ -132,11 +142,13 @@
       ].filter(Boolean).join(' · ')));
       const actions = document.createElement('div');
       actions.className = 'acct-buttons';
-      if (person.active) actions.append(actionButton(person.enrolled ? 'Créer un lien de réinitialisation' : 'Créer un lien', async () => {
-        if (person.enrolled && !confirm('Créer un nouveau lien d’activation pour ' + person.name + ' ?')) return;
-        await openInvite(person);
-      }, true));
-      if (!person.owner) actions.append(actionButton(person.active ? 'Suspendre' : 'Réactiver', async () => {
+      if (person.active && (account.user?.owner || (person.owner && !person.enrolled))) {
+        actions.append(actionButton(person.enrolled ? 'Créer un lien de réinitialisation' : 'Créer un lien de première connexion', async () => {
+          if (person.enrolled && !confirm('Créer un nouveau lien d’activation pour ' + person.name + ' ?')) return;
+          await openInvite(person);
+        }, true));
+      }
+      if (account.user?.owner && !person.owner) actions.append(actionButton(person.active ? 'Suspendre' : 'Réactiver', async () => {
         if (person.active && !confirm('Suspendre l’accès de ' + person.name + ' ?')) return;
         await write('users/' + person.id, 'PATCH', {active: !person.active});
         await loadUsers();
@@ -228,10 +240,11 @@
     message('Andrew et Antoine peuvent maintenant recevoir leur invitation.');
   });
   onSubmit('createForm', async (values, form) => {
-    await write('users', 'POST', values);
+    const {person, invite} = await write('users', 'POST', values);
     form.reset();
+    $('createEmployee').open = false;
+    showInvitation(person, invite);
     await loadUsers();
-    message('Profil ajouté. Tu peux créer son lien d’invitation.');
   });
   $('enforceButton').addEventListener('click', () => guarded(async () => {
     if (!confirm('Activer la connexion obligatoire pour les membres de l’équipe ?')) return;

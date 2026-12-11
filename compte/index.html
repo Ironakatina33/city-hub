@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="../styles.css?v=4.4.0">
   <link rel="stylesheet" href="./compte.css?v=1">
   <script src="../account-api.js?v=1" defer></script>
-  <script src="./compte.js?v=1" defer></script>
+  <script src="./compte.js?v=2" defer></script>
 </head>
 <body>
   <div class="site-shell">
@@ -37,7 +37,7 @@
       </section>
 
       <section id="inviteView" class="acct-card acct-signin" hidden>
-        <h1>Active ton compte</h1>
+        <h1>Première connexion ou réinitialisation</h1>
         <p>Choisis un mot de passe de 15 caractères minimum. Une phrase de passe est possible.</p>
         <form id="inviteForm">
           <label>Mot de passe <input name="password" type="password" autocomplete="new-password" minlength="15" maxlength="256" required></label>
@@ -93,22 +93,22 @@
       </div>
 
       <section id="gestion" class="acct-card acct-management" hidden>
-        <h2>Gestion de l’équipe</h2>
+        <h2 id="managementTitle">Gestion de l’équipe</h2>
         <div id="setup" hidden>
           <h3>Configurer Andrew et Antoine</h3>
-          <p>Sélectionne leurs profils existants. Utilise « Ajouter un profil » si Antoine ne figure pas dans la liste.</p>
+          <p>Sélectionne leurs profils. Si Antoine est absent, son profil peut être créé ici.</p>
           <form id="ownerForm" class="acct-inline">
             <label>Andrew <select name="andrew" required><option value="">Choisir</option></select></label>
             <label>Antoine <select name="antoine" required><option value="">Choisir</option></select></label>
             <button class="acct-btn">Attribuer les accès</button>
           </form>
         </div>
-        <details class="acct-details">
-          <summary>Ajouter un profil</summary>
+        <details id="createEmployee" class="acct-details" hidden>
+          <summary>Ajouter un employé</summary>
           <form id="createForm" class="acct-inline">
             <label>Nom affiché <input name="name" maxlength="80" required></label>
             <label>Identifiant de connexion <input name="login" maxlength="32" pattern="[a-zA-Z0-9._\-]{2,32}" autocapitalize="none" spellcheck="false" required></label>
-            <button class="acct-btn">Ajouter</button>
+            <button class="acct-btn">Créer le compte</button>
           </form>
         </details>
         <ul id="users" class="acct-users"></ul>
@@ -120,7 +120,7 @@
       </section>
 
       <dialog id="inviteDialog" class="dialog" aria-labelledby="inviteTitle">
-        <div class="dialog-top"><h2 id="inviteTitle">Lien d’invitation</h2><button id="closeInvitation" class="dialog-close" type="button" aria-label="Fermer">×</button></div>
+        <div class="dialog-top"><h2 id="inviteTitle">Lien de connexion</h2><button id="closeInvitation" class="dialog-close" type="button" aria-label="Fermer">×</button></div>
         <p id="inviteRecipient"></p>
         <label for="inviteLink">Lien à transmettre en privé</label>
         <input id="inviteLink" type="text" readonly>
