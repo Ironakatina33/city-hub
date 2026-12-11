@@ -8,10 +8,10 @@
   <meta name="robots" content="noindex">
   <title>Mon compte · City Hub</title>
   <link rel="icon" href="../icons/favicon.svg">
-  <link rel="stylesheet" href="../styles.css?v=4.4.0">
-  <link rel="stylesheet" href="./compte.css?v=4">
+  <link rel="stylesheet" href="../styles.css?v=5.0.0">
+  <link rel="stylesheet" href="./compte.css?v=5">
   <script src="../account-api.js?v=1" defer></script>
-  <script src="./compte.js?v=4" defer></script>
+  <script src="./compte.js?v=5" defer></script>
 </head>
 <body>
   <div class="site-shell">
@@ -20,7 +20,7 @@
         <span class="brand-mark" aria-hidden="true"><img src="../icons/carrefour-symbol.svg" alt="" width="48" height="48"></span>
         <span class="brand-name">CITY HUB<small>CARREFOUR CITY · ORNANO</small></span>
       </a>
-      <a class="acct-btn acct-secondary" href="../">Accueil</a>
+      <div class="acct-buttons"><button id="accountTheme" type="button" class="acct-btn acct-secondary" aria-label="Changer le thème">◐</button><a class="acct-btn acct-secondary" href="../">Accueil</a></div>
     </header>
 
     <main class="acct-main">
@@ -30,7 +30,7 @@
         <p class="acct-eyebrow">CARREFOUR CITY · ORNANO</p>
         <h1>Qui êtes-vous ?</h1>
         <p id="chooserHelp">Choisis ton profil pour accéder à ton espace.</p>
-        <div id="accountChoices" class="account-choices"></div>
+        <label id="profileSearchLabel" class="profile-search">Rechercher un profil<input id="profileSearch" type="search" placeholder="Prénom…" autocomplete="off"></label><div id="accountChoices" class="account-choices"></div>
         <button id="backChoice" class="acct-btn acct-secondary" type="button" hidden>← Changer de profil</button>
         <form id="loginForm" hidden>
           <input name="login" type="hidden">
@@ -42,7 +42,7 @@
           </div>
           <button class="acct-btn" id="loginSubmit">Se connecter</button>
         </form>
-        <p>Code oublié ? Andrew ou Antoine peut réinitialiser ton accès.</p>
+        <p class="login-help">Code oublié ? Andrew ou Antoine peut réinitialiser ton accès.</p>
         <details id="bootstrapLogin" class="acct-details" hidden><summary>Administration · installation initiale</summary><p>Accès réservé à l’administrateur existant de City Équipe, pour activer Andrew et Antoine. Utilise ton ancien code administrateur, pas un PIN employé.</p><form id="bootstrapForm"><label>Compte administrateur <select name="login" required><option value="">Chargement…</option></select></label><label>Code administrateur <input name="pin" type="password" inputmode="numeric" autocomplete="current-password" pattern="[0-9]{6,10}" maxlength="10" required></label><button class="acct-btn">Configurer les responsables</button></form></details>
       </section>
 
