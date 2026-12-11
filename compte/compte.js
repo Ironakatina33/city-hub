@@ -146,7 +146,7 @@
 
   function showInvitation(person, invite) {
     $('inviteTitle').textContent = person.enrolled ? 'Lien de réinitialisation' : 'Lien de première connexion';
-    $('inviteRecipient').textContent = person.name + ' · ' + person.login + ' · Lien valable 48 h';
+    $('inviteRecipient').textContent = person.name + ' · Lien valable 48 h';
     $('inviteLink').value = invite;
     $('copyStatus').textContent = '';
     inviteDialog.showModal();
@@ -186,7 +186,7 @@
       const info = document.createElement('div');
       const status = person.active ? person.enrolled ? 'Compte activé' : person.invited ? 'Invitation en cours' : 'À inviter' : 'Accès suspendu';
       info.append(text('strong', person.name), text('small', [
-        person.login, person.owner ? 'Responsable' : null, status,
+        person.owner ? 'Responsable' : null, status,
       ].filter(Boolean).join(' · ')));
       const actions = document.createElement('div');
       actions.className = 'acct-buttons';
