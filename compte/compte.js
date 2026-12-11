@@ -10,8 +10,9 @@
   let selected = null;
   if (hash) history.replaceState(history.state, '', location.pathname + location.search);
   const next = new URLSearchParams(location.search).get('next');
-  const destination = ({planning:api.planning,fle:'https://fle.city-ornano.fr/',assist:'/assist/'})[next] || '../';
-  const openPlanning = ['planning','fle','assist'].includes(next);
+  const destinations = new Map([['planning',api.planning],['fle','https://fle.city-ornano.fr/'],['fle-hub','https://fle.city-ornano.fr/hub/'],['fle-preparation','https://fle.city-ornano.fr/hub/preparation.html'],['assist','/assist/']]);
+  const destination = destinations.get(next) || '../';
+  const openPlanning = destinations.has(next);
   const registry = $('users');
   const notice = $('notice');
   const inviteDialog = $('inviteDialog');
