@@ -1,46 +1,64 @@
 (() => {
   'use strict';
   const root = document.documentElement;
-  const mode = document.getElementById('accessMessage');
-  const entry = document.getElementById('accountLink');
-  const retry = document.getElementById('accessRetry');
-  const invite = window.CityAccounts.invitation(location.hash);
-  if (invite) {
-    location.replace('./compte/' + invite[0]);
-    return;
-  }
-
-  let checking = false;
+  const $ = id => document.getElementById(id);
+  const api = window.CityAccounts;
+  const invitation = api.invitation(location.hash);
+  if (invitation) { location.replace('./compte/' + invitation[0]); return; }
+  let checking = false, photoUrl = null;
   async function check() {
     if (checking) return;
     checking = true;
-    retry.hidden = true;
+    $('accessRetry').hidden = true;
     try {
-      const result = await window.CityAccounts.request('status');
-      root.dataset.access = result.user ? 'member' : result.required ? 'locked' : 'preview';
-      mode.textContent = result.user
-        ? 'Connecté · ' + result.user.name
-        : result.required ? 'Connecte-toi pour ouvrir les outils du magasin.' : 'Active ou retrouve ton compte personnel.';
-      entry.textContent = result.user ? 'Mon compte' : result.bootstrap ? 'Configurer les comptes' : 'Se connecter';
-      entry.hidden = false;
-      if (result.user) {
-        const planningCard = document.querySelector('[data-app="planning"]');
-        if (planningCard) planningCard.href = window.CityAccounts.planning;
+      const result = await api.request('status');
+      if (!result.user) {
+        root.dataset.access = 'locked';
+        location.replace('./compte/');
+        return;
       }
-      window.dispatchEvent(new Event('city-account-access'));
+      const user = result.user;
+      root.dataset.access = 'member';
+      $('introTitle').textContent = 'Bonjour, ' + user.name.split(' ')[0] + ' !';
+      $('accountTitle').textContent = user.name;
+      $('accessMessage').textContent = user.owner ? 'Responsable · Espace personnel' : 'Espace personnel';
+      $('accountLink').textContent = 'Mon compte';
+      $('accountLink').hidden = false;
+      const avatar = $('accountAvatar');
+      avatar.textContent = user.name.trim().split(/\s+/).slice(0,2).map(p=>p[0]).join('').toUpperCase();
+      if (photoUrl) URL.revokeObjectURL(photoUrl);
+      if (user.hasPhoto) api.request('photo').then(blob=>{
+        photoUrl = URL.createObjectURL(blob);
+        const img = new Image(); img.alt = ''; img.src = photoUrl; avatar.append(img);
+      }).catch(()=>{});
+      $('nextService').hidden = false;
+      $('nextServiceLabel').textContent = 'PROCHAIN SERVICE';
+      $('nextServiceDate').textContent = 'Chargement…';
+      $('nextServiceTime').textContent = '';
+      try {
+        const {shift} = await api.request('next-shift');
+        if (!shift) {
+          $('nextServiceDate').textContent = 'Aucun service prévu';
+          $('nextServiceTime').textContent = 'Consulte ton planning pour les mises à jour.';
+        } else {
+          $('nextServiceLabel').textContent = shift.ongoing ? 'SERVICE EN COURS' : 'PROCHAIN SERVICE';
+          const date = new Date(shift.work_date + 'T12:00:00+01:00');
+          $('nextServiceDate').textContent = new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'Europe/Paris'}).format(date);
+          $('nextServiceTime').textContent = shift.starts_at.slice(0,5) + ' – ' + shift.ends_at.slice(0,5);
+        }
+      } catch {
+        $('nextServiceDate').textContent = 'Horaires indisponibles';
+        $('nextServiceTime').textContent = 'Ouvre City Équipe pour les consulter.';
+      }
     } catch {
       root.dataset.access = 'locked';
-      mode.textContent = 'La connexion est momentanément indisponible.';
-      entry.hidden = true;
-      retry.hidden = false;
-    } finally {
-      checking = false;
-    }
+      $('accessMessage').textContent = 'Connexion indisponible. Réessaie.';
+      $('accountLink').hidden = true;
+      $('accessRetry').hidden = false;
+    } finally { checking = false; }
   }
-
-  retry.addEventListener('click', check);
-  window.addEventListener('city-legacy-session', check);
-  window.addEventListener('pageshow', event => { if (event.persisted) check(); });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+  $('accessRetry').addEventListener('click',check);
+  window.addEventListener('pageshow', event=>{if(event.persisted)check();});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});
   check();
 })();
