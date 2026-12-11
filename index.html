@@ -15,7 +15,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="./styles.css?v=4.2.0">
+  <link rel="stylesheet" href="./styles.css?v=4.3.0">
   <title>Ornano — City Hub</title>
 </head>
 <body>
@@ -55,10 +55,15 @@
           <h1 id="introTitle">Tout le magasin.<br><span>En un clic.</span></h1>
           <p>Le planning, les commandes et les guides du magasin, accessibles sans chercher.</p>
         </div>
-        <aside class="intro-hint" aria-label="Comment utiliser City Hub">
-          <small>COMMENT ÇA MARCHE</small>
-          <strong>Choisissez une carte.</strong>
-          <span>Elle ouvre directement l'outil dont vous avez besoin.</span>
+        <aside class="profile-card" aria-labelledby="profileTitle">
+          <div class="profile-card-heading">
+            <span id="currentAvatar" class="profile-avatar" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2a7.5 7.5 0 0 1 15 0v2"/></svg>
+            </span>
+            <div><h2 id="profileTitle">Mon profil</h2><p id="profileSummary" role="status">Choisissez votre profil pour retrouver vos horaires.</p></div>
+          </div>
+          <a class="profile-primary" id="profilePlanning" href="https://planning.city-ornano.fr/" hidden>Mes horaires <span aria-hidden="true">→</span></a>
+          <button class="profile-primary" id="profileOpen" type="button">Choisir mon profil <span aria-hidden="true">→</span></button>
         </aside>
       </section>
 
@@ -83,6 +88,30 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+  <dialog class="dialog profile-dialog" id="profileDialog" aria-labelledby="profileDialogTitle">
+    <div class="dialog-top">
+      <span class="dialog-icon dialog-icon-logo" aria-hidden="true"><img src="./icons/carrefour-symbol.svg" alt="" width="44" height="44"></span>
+      <button class="dialog-close" type="button" data-close="profileDialog" aria-label="Fermer">×</button>
+    </div>
+    <h2 id="profileDialogTitle">Qui êtes-vous ?</h2>
+    <p id="profileHelp">Choisissez votre profil pour consulter vos horaires.</p>
+    <p id="profileStatus" role="status" hidden></p>
+    <div id="profileChoices" class="profile-choices"></div>
+    <form id="profileLogin" hidden>
+      <label for="profilePin">Code administrateur</label>
+      <input id="profilePin" name="pin" autocomplete="off" type="password" inputmode="numeric" pattern="[0-9]{6,10}" maxlength="10" required>
+      <div class="dialog-buttons">
+        <button id="profileBack" class="dialog-cancel" type="button">Retour</button>
+        <button class="dialog-submit" type="submit">Se connecter</button>
+      </div>
+    </form>
+    <div class="profile-dialog-actions">
+      <button id="profileLogout" class="dialog-cancel" type="button" hidden>Quitter mon profil</button>
+      <button id="profileRetry" class="dialog-cancel" type="button" hidden>Réessayer</button>
+      <a id="profileFallback" href="https://planning.city-ornano.fr/" hidden>Ouvrir City Équipe</a>
+    </div>
+  </dialog>
+
   <dialog class="dialog" id="installDialog" aria-labelledby="installTitle">
     <div class="dialog-top"><span class="dialog-icon dialog-icon-logo" aria-hidden="true"><img src="./icons/carrefour-symbol.svg" alt="" width="44" height="44"></span><button class="dialog-close" type="button" data-close="installDialog" aria-label="Fermer">×</button></div>
     <h2 id="installTitle">City Hub, sur votre téléphone.</h2>
@@ -101,7 +130,8 @@
     </form>
   </dialog>
 
-  <script src="./apps.js?v=4.2.0" defer></script>
-  <script src="./app.js?v=4.2.0" defer></script>
+  <script src="./apps.js?v=4.3.0" defer></script>
+  <script src="./app.js?v=4.3.0" defer></script>
+  <script src="./profiles.js?v=4.3.0" defer></script>
 </body>
 </html>

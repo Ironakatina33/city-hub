@@ -36,6 +36,7 @@
     const card = node('article', 'app-card is-' + kind);
     const link = node('a', 'card-link');
     link.href = href;
+    link.dataset.app = app.id;
     // Same-tab navigation is simpler for colleagues unfamiliar with browser tabs.
     link.setAttribute('aria-label', 'Ouvrir ' + (app.title || 'application'));
     // Grandes photos conservées : une carte photographique = un outil évident.
