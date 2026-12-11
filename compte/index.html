@@ -116,14 +116,13 @@
           <summary>Ajouter un employé</summary>
           <form id="createForm" class="acct-inline">
             <label>Nom affiché <input name="name" maxlength="80" required></label>
-            <label>Identifiant de connexion <input name="login" maxlength="32" pattern="[a-zA-Z0-9._\-]{2,32}" autocapitalize="none" spellcheck="false" required></label>
             <button class="acct-btn">Créer le compte</button>
           </form>
         </details>
         <ul id="users" class="acct-users"></ul>
         <div id="enforce" class="acct-enforce" hidden>
           <h3>Rendre la connexion obligatoire</h3>
-          <p>Les deux responsables doivent avoir activé leur compte. Chaque collègue actif doit avoir un compte ou un lien d’invitation valide. Pense à transmettre les liens avant d’activer la connexion obligatoire.</p>
+          <p>Une fois les deux responsables activés et les accès distribués, cette option protège également les accès directs à City Équipe.</p>
           <button id="enforceButton" class="acct-btn" type="button">Activer la connexion obligatoire</button>
         </div>
       </section>
