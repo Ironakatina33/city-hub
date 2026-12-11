@@ -1,0 +1,32 @@
+name: Vérifier City Hub
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Vérifier les scripts JavaScript
+        run: |
+          node --check access.js
+          node --check account-api.js
+          node --check compte/compte.js
+          node --check app.js
+          node --check service-worker.js
+      - name: Vérifier les identifiants HTML utilisés par les scripts
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          for (const [script,page] of [['access.js','index.html'],['compte/compte.js','compte/index.html']]) {
+            const js=readFileSync(script,'utf8'), html=readFileSync(page,'utf8');
+            const ids=new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]));
+            for (const match of js.matchAll(/\$\('([^']+)'\)/g)) assert.ok(ids.has(match[1]),script+' → '+match[1]);
+          }
+          JS
