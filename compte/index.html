@@ -9,9 +9,9 @@
   <title>Mon compte · City Hub</title>
   <link rel="icon" href="../icons/favicon.svg">
   <link rel="stylesheet" href="../styles.css?v=4.4.0">
-  <link rel="stylesheet" href="./compte.css?v=1">
+  <link rel="stylesheet" href="./compte.css?v=3">
   <script src="../account-api.js?v=1" defer></script>
-  <script src="./compte.js?v=2" defer></script>
+  <script src="./compte.js?v=3" defer></script>
 </head>
 <body>
   <div class="site-shell">
@@ -27,21 +27,30 @@
       <p id="notice" class="acct-notice" role="status" aria-live="polite">Vérification de la session…</p>
       <button id="retry" class="acct-btn" type="button" hidden>Réessayer</button>
       <section id="loginView" class="acct-card acct-signin" hidden>
-        <h1>Connexion à City Hub</h1>
-        <form id="loginForm">
-          <label>Identifiant <input name="login" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="32" required></label>
-          <label>Mot de passe <input name="password" type="password" autocomplete="current-password" maxlength="256" required></label>
-          <button class="acct-btn">Se connecter</button>
+        <p class="acct-eyebrow">CARREFOUR CITY · ORNANO</p>
+        <h1>Qui êtes-vous ?</h1>
+        <p id="chooserHelp">Choisis ton profil pour accéder à ton espace.</p>
+        <div id="accountChoices" class="account-choices"></div>
+        <button id="backChoice" class="acct-btn acct-secondary" type="button" hidden>← Changer de profil</button>
+        <form id="loginForm" hidden>
+          <input name="login" type="hidden">
+          <h2 id="selectedName"></h2>
+          <label id="loginLabel">Code PIN <input name="password" type="password" autocomplete="current-password" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" required></label>
+          <div id="firstAccess" hidden>
+            <p>Première connexion : colle le lien privé transmis par Andrew ou Antoine pour choisir ton code personnel.</p>
+            <label>Lien d’activation <input name="invitation" type="text" autocomplete="off"></label>
+          </div>
+          <button class="acct-btn" id="loginSubmit">Se connecter</button>
         </form>
-        <p>Première connexion ou mot de passe oublié ? Demande un lien à Andrew ou Antoine.</p>
+        <p>Code oublié ? Andrew ou Antoine peut réinitialiser ton accès.</p>
       </section>
 
       <section id="inviteView" class="acct-card acct-signin" hidden>
         <h1>Première connexion ou réinitialisation</h1>
-        <p>Choisis un mot de passe de 15 caractères minimum. Une phrase de passe est possible.</p>
+        <p>Choisis ton code personnel à 4 chiffres.</p>
         <form id="inviteForm">
-          <label>Mot de passe <input name="password" type="password" autocomplete="new-password" minlength="15" maxlength="256" required></label>
-          <label>Confirme le mot de passe <input name="confirm" type="password" autocomplete="new-password" minlength="15" maxlength="256" required></label>
+          <label>Code PIN <input name="password" type="password" autocomplete="new-password" minlength="4" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" required></label>
+          <label>Confirme le code PIN <input name="confirm" type="password" autocomplete="new-password" minlength="4" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" required></label>
           <button class="acct-btn">Activer mon compte</button>
         </form>
         <button id="cancelInvite" class="acct-btn acct-secondary" type="button">Retour à la connexion</button>
@@ -81,11 +90,11 @@
             </form>
           </section>
           <section class="acct-card">
-            <h2>Mot de passe</h2>
+            <h2>Code de connexion</h2>
             <form id="passwordForm">
-              <label>Mot de passe actuel <input name="current" type="password" autocomplete="current-password" maxlength="256" required></label>
-              <label>Nouveau mot de passe <input name="password" type="password" autocomplete="new-password" minlength="15" maxlength="256" required></label>
-              <label>Confirme le nouveau mot de passe <input name="confirm" type="password" autocomplete="new-password" minlength="15" maxlength="256" required></label>
+              <label>Code actuel (ou ancien mot de passe) <input name="current" type="password" autocomplete="current-password" maxlength="256" required></label>
+              <label>Nouveau code PIN <input name="password" type="password" autocomplete="new-password" minlength="4" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" required></label>
+              <label>Confirme le nouveau code PIN <input name="confirm" type="password" autocomplete="new-password" minlength="4" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" required></label>
               <button class="acct-btn">Mettre à jour</button>
             </form>
           </section>
