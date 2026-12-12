@@ -14,5 +14,11 @@
       "binding": "DB",
       "database_name": "city-assist"
     }
+  ],
+  "services": [
+    {
+      "binding": "HUB_ACCOUNTS",
+      "service": "city-equipe-final"
+    }
   ]
 }

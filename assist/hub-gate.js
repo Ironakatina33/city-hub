@@ -1,29 +1,41 @@
-(()=>{'use strict';
-const app=document.documentElement.dataset.hubApp;
-const login='https://city-ornano.fr/compte/?next='+ (['fle','fle-hub','fle-preparation','assist'].includes(app)?app:'assist');
-const endpoint='https://planning.city-ornano.fr/api/hub/accounts/access';
-let checking=null;
-function check(){
- if(checking)return checking;
- if(document.documentElement.dataset.hubAccess!=='member')document.documentElement.dataset.hubAccess='checking';
- checking=(async()=>{
+(()=>{
+ 'use strict';
+ const login='https://city-ornano.fr/compte/?next=assist';
+ const endpoint='https://planning.city-ornano.fr/api/hub/accounts/assist-ticket';
+ const root=document.documentElement;
+ let pending=null,access=null,renew=0;
+ function check(){
+  if(pending)return pending;
+  pending=(async()=>{
    try{
-     const response=await fetch(endpoint,{credentials:'include',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(12000)});
-     if(!response.ok)throw Error('session');
-     const data=await response.json();
-     if(data.authenticated!==true){document.documentElement.dataset.hubAccess='locked';location.replace(login);return false;}
-     document.documentElement.dataset.hubAccess='member';return true;
+    const r=await fetch(endpoint,{credentials:'include',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(12000)});
+    if(!r.ok)throw Error();
+    const next=await r.json();
+    if(next.authenticated!==true){root.dataset.hubAccess='locked';location.replace(login);return false}
+    if(!next.ticket||!next.scope)throw Error();
+    if(access&&(next.scope!==access.scope||next.owner!==access.owner)){
+     root.dataset.hubAccess='locked';location.reload();return false;
+    }
+    access=next;renew=Date.now()+60000;root.dataset.hubAccess='member';return true;
    }catch{
-     document.documentElement.dataset.hubAccess='locked';
-     const status=document.getElementById('hubGateStatus');
-     if(status){const p=status.querySelector('p');if(p)p.textContent='Impossible de vérifier ta session. Réactualise la page ou reviens au Hub.';}
-     return false;
+    renew=0;root.dataset.hubAccess='locked';
+    const p=document.querySelector('#hubGateStatus p');
+    if(p)p.textContent='Session City Hub indisponible. Actualise la page pour réessayer.';
+    return false;
    }
- })().finally(()=>{checking=null;});
- return checking;
-}
-window.CityHubGate={ready:check(),check};
-window.addEventListener('pageshow',e=>{if(e.persisted)check();});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});
-setInterval(()=>{if(!document.hidden)check();},60000);
+  })().finally(()=>{pending=null});
+  return pending;
+ }
+ async function ticket(){
+  if((pending||Date.now()>=renew)&&!await check())throw Error('Connexion City Hub requise.');
+  return access.ticket;
+ }
+ window.CityHubGate={ready:check(),check,ticket};
+ window.addEventListener('pageshow',e=>{if(e.persisted){root.dataset.hubAccess='checking';check()}});
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){root.dataset.hubAccess='checking';renew=0}
+  else check();
+ });
+ window.addEventListener('focus',check);
+ setInterval(()=>{if(!document.hidden)check()},60000);
 })();
