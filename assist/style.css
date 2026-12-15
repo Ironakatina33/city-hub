@@ -2665,3 +2665,439 @@ button.fix {
     padding-inline: 7px;
   }
 }
+.editor .edit-switch {
+  z-index: 4;
+  padding: 8px 0;
+}
+.editor .edit-switch button {
+  padding: 9px 13px;
+}
+.editor .edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 14px;
+}
+.editor .edit-form > label.field,
+.editor .presets,
+.editor .edit-form > .checkrow {
+  margin: 0;
+}
+.editor .main-title {
+  font-size: 0;
+  gap: 0;
+}
+.editor .main-title input[name="title"] {
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -0.7px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  padding: 5px 0 10px;
+}
+.editor .main-title input::placeholder {
+  font-size: 18px;
+  font-weight: 650;
+  color: var(--muted);
+}
+.editor label.field textarea[name="note"] {
+  min-height: 54px;
+}
+.editor .article-code[hidden] {
+  display: none;
+}
+.editor .article-code label.field {
+  margin-top: 0;
+}
+.editor .write-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.write-actions button,
+.undo-import,
+.expand-note {
+  border: 0;
+  color: var(--brand);
+  background: var(--tint);
+  font-size: 13px;
+  padding: 9px 12px;
+}
+.write-actions .with-chat {
+  background: #eee9ff;
+  color: #5a35ae;
+}
+.dark .with-chat {
+  background: #37295c;
+  color: #dfd3ff;
+}
+.write-actions .ico,
+.undo-import .ico {
+  width: 17px;
+}
+.expand-note {
+  align-self: start;
+  padding: 2px 0;
+  background: none;
+}
+.undo-import {
+  align-self: start;
+}
+.presets small {
+  font-weight: 700;
+}
+.presets button {
+  border: 1px solid var(--line);
+  color: var(--muted);
+  background: var(--panel);
+  padding: 6px 11px;
+}
+.editor .edit-part {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 12px;
+  gap: 9px;
+  box-shadow: 0 2px 8px #0e326808;
+  scroll-margin: 80px;
+}
+.editor .edit-part:focus-within {
+  border-color: var(--brand);
+}
+.editor .edit-part[data-kind="warning"] {
+  border-color: #e4b56f;
+  background: color-mix(in srgb, var(--panel), #f7ac39 7%);
+}
+.editor .edit-part[data-kind="warning"] select {
+  color: var(--amber);
+}
+.editor .part-top {
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+.editor .part-top label.field select {
+  border: 0;
+  background: var(--bg);
+  color: var(--brand);
+  font-weight: 750;
+  font-size: 14px;
+  padding: 7px;
+  min-height: 36px;
+}
+.editor .part-top label.field {
+  min-width: 0;
+  max-width: 170px;
+}
+.editor .part-controls {
+  gap: 2px;
+  margin-left: auto;
+}
+.editor .part-controls button {
+  border: 0;
+  padding: 7px;
+  color: var(--muted);
+  min-height: 36px;
+  min-width: 34px;
+  background: transparent;
+}
+.editor .part-controls .danger {
+  color: var(--danger);
+}
+.editor .part-controls .lock-part {
+  gap: 4px;
+  font-size: 12px;
+}
+.editor .part-controls .lock-part[aria-pressed="true"] {
+  color: var(--brand);
+  background: var(--tint);
+}
+.editor .part-controls button:hover {
+  background: var(--bg);
+}
+.editor .edit-part textarea {
+  background: var(--bg);
+  border-color: transparent;
+  font-size: 16px;
+  line-height: 1.55;
+  field-sizing: content;
+  max-height: 52vh;
+}
+.editor .edit-part > .format {
+  gap: 0;
+  order: 5;
+}
+.editor .format button {
+  font-size: 12px;
+  color: var(--muted);
+  padding: 4px 10px;
+  border: none;
+}
+.editor .format button:last-child {
+  font-style: normal;
+  font-weight: 750;
+}
+.editor .format button:nth-child(2) {
+  font-style: italic;
+  font-weight: 550;
+}
+.editor .edit-part:last-child {
+  margin-bottom: 0;
+}
+.editor .add-parts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin: 0;
+}
+.insert-label {
+  grid-column: 1/-1;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+.editor .add-parts button {
+  padding: 10px 4px;
+  gap: 6px;
+}
+.live {
+  display: none;
+}
+.detail .section-copy h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 19px;
+  line-height: 1.35;
+  color: var(--brand);
+  margin: 22px 0 10px;
+}
+.section-copy h3 .ico {
+  padding: 6px;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--tint);
+}
+.transfer {
+  width: min(660px, 96vw);
+  padding: 0;
+  overflow: hidden;
+  border-radius: 20px;
+  max-height: 94dvh;
+}
+.transfer[open] {
+  display: flex;
+  flex-direction: column;
+}
+.transfer .dialog-head,
+.transfer .dialog-actions {
+  padding: 12px 20px;
+  margin: 0;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--line);
+}
+.transfer .dialog-head h2 {
+  font-size: 19px;
+}
+.transfer .dialog-actions {
+  border-top: 1px solid var(--line);
+  border-bottom: 0;
+}
+.transfer-body {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 18px 20px;
+}
+.transfer-body h3 {
+  margin: 24px 0 8px;
+  font-size: 17px;
+}
+.transfer-body h3:first-child {
+  margin-top: 0;
+}
+.transfer-body summary {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--brand);
+  cursor: pointer;
+  padding: 7px 0;
+}
+.transfer-body pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  background: var(--bg);
+  padding: 12px;
+}
+.transfer textarea {
+  display: block;
+  width: 100%;
+  border-radius: 12px;
+  font-size: 16px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 12px;
+  line-height: 1.5;
+  margin: 10px 0;
+}
+.transfer textarea.outgoing {
+  font-size: 14px;
+}
+.transfer-error {
+  color: var(--danger);
+  font-weight: 700;
+  font-size: 14px;
+}
+.transfer-error:empty {
+  display: none;
+}
+@media (min-width: 1050px) {
+  #dialog.editor {
+    width: min(1140px, 94vw);
+  }
+  .studio {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+  }
+  .live {
+    display: block;
+    background: var(--bg);
+    border-radius: 18px;
+    position: sticky;
+    top: 66px;
+    max-height: min(65dvh, 720px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 18px;
+    margin-top: 16px;
+    min-width: 0;
+  }
+  .live-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .live-label:before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+  }
+  .live .detail {
+    padding: 20px;
+    margin-top: 12px;
+    pointer-events: none;
+  }
+  .live .detail h1 {
+    font-size: 25px;
+  }
+  .live .detail .actionbar {
+    display: none;
+  }
+  .editor .edit-settings,
+  .editor .edit-preview {
+    max-width: 740px;
+    margin: auto;
+  }
+  .editor .add-parts {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .editor .add-parts button {
+    flex-direction: column;
+    font-size: 12px;
+  }
+}
+@media (max-width: 600px) {
+  .editor .edit-switch button {
+    padding: 9px 3px;
+  }
+  .editor .edit-form {
+    gap: 12px;
+  }
+  .editor .main-title input[name="title"] {
+    font-size: 20px;
+  }
+  .editor .part-controls .lock-part:not([aria-pressed="true"]) span {
+    display: none;
+  }
+  .editor .write-actions button {
+    flex: 1;
+    font-size: 12px;
+    padding: 9px 3px;
+    gap: 6px;
+  }
+  .editor .edit-part {
+    padding: 9px;
+  }
+  .editor .part-top label.field select {
+    padding: 4px;
+    font-size: 13px;
+  }
+  .editor .part-controls button {
+    padding: 6px;
+    min-width: 32px;
+  }
+  .editor .part-top {
+    gap: 2px;
+  }
+  .editor .add-parts button {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .editor .presets button {
+    font-size: 12px;
+    padding: 7px 8px;
+  }
+  .transfer .dialog-actions {
+    padding: 10px;
+    gap: 6px;
+  }
+  .transfer .dialog-actions button {
+    font-size: 13px;
+    padding: 10px 8px;
+  }
+  .transfer-body {
+    padding: 16px;
+  }
+}
+@media (max-width: 365px) {
+  .editor .part-controls .lock-part span,
+  .editor .presets small {
+    display: none;
+  }
+}
+.prompt-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0;
+}
+.prompt-options button {
+  background: var(--tint);
+  border: 0;
+  color: var(--brand);
+  font-size: 13px;
+  padding: 8px 11px;
+}
+.transfer-body .incoming {
+  scroll-margin: 20px;
+}
+.studio .edit-part > .format button:nth-child(2) {
+  font-style: italic;
+}
+@media (max-width: 365px) {
+  .transfer .dialog-actions .ico {
+    display: none;
+  }
+  .transfer .dialog-actions button {
+    font-size: 12px;
+    padding: 9px 6px;
+  }
+}
