@@ -48,7 +48,17 @@
     cat = (id) =>
       cats().find((c) => c.id === id) || { name: "Non classé", icon: "?" },
     doc = (id) => state.docs.find((d) => d.id === id),
-    visible = () => state.docs.filter((d) => d.status !== "trash"),
+    canBrowse = (d) =>
+      !!d &&
+      (d.status === "published" ||
+        (role === "manager" && d.status === "draft")),
+    visible = () =>
+      state.docs
+        .filter(canBrowse)
+        .sort(
+          (a, b) =>
+            Number(b.status === "published") - Number(a.status === "published"),
+        ),
     toast = (t) => {
       $("#toast").textContent = t;
       $("#toast").classList.add("show");
@@ -131,131 +141,312 @@
       if (force) toast("Synchronisation impossible. Réessaie.");
     }
   }
+  function icon(id) {
+    const ns = "http://www.w3.org/2000/svg",
+      svg = document.createElementNS(ns, "svg"),
+      use = document.createElementNS(ns, "use");
+    svg.setAttribute("class", "ico");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    use.setAttribute("href", "icons.svg?v=5#" + id);
+    svg.append(use);
+    return svg;
+  }
+  for (const node of document.querySelectorAll("[data-icon]"))
+    node.replaceWith(icon(node.dataset.icon));
+  function tool(id, text, fn, cls = "", compact = false) {
+    const b = button("", fn, cls);
+    b.append(icon(id));
+    if (!compact) b.append(E("span", "", text));
+    else {
+      b.setAttribute("aria-label", text);
+      b.title = text;
+    }
+    return b;
+  }
+  const glyphs = [
+    "scan-barcode",
+    "croissant",
+    "shelving-unit",
+    "apple",
+    "calendar-clock",
+    "bike",
+    "shopping-bag",
+    "package",
+    "truck",
+    "shield-check",
+  ];
+  function mark(c) {
+    const i = /^cat[0-9]$/.test(c.id) ? Number(c.id.slice(3)) : -1;
+    const box = E("span", "mark color-" + (i < 0 ? "new" : i));
+    if (i < 0 && c.icon) box.textContent = c.icon;
+    else box.append(icon(glyphs[i] || "folder-open"));
+    return box;
+  }
+  function theme() {
+    const dark = document.body.classList.contains("dark"),
+      btn = $("#theme");
+    btn.replaceChildren(icon(dark ? "sun" : "moon"));
+    btn.title = "Activer le thème " + (dark ? "clair" : "sombre");
+    btn.setAttribute("aria-label", btn.title);
+    document.querySelector("meta[name=theme-color]").content = dark
+      ? "#101b31"
+      : "#ffffff";
+  }
   function notice() {
-    const manager = role === "manager";
+    const manager = role === "manager",
+      btn = $("#account");
+    $("#notice").hidden = mode === "online";
     $("#notice").textContent =
       mode === "offline"
-        ? "Service partagé indisponible."
-        : mode !== "online"
-          ? "Connexion…"
-          : manager
-            ? "Gestion activée avec ton compte City Hub."
-            : role
-              ? "Fiches protégées déverrouillées."
-              : "Utilise le PIN équipe pour les fiches protégées.";
-    $("#account").textContent = manager
-      ? "Mon compte"
+        ? "Connexion au service interrompue."
+        : "Chargement des fiches…";
+    const label = manager ? "Mon compte" : role ? "Verrouiller" : "PIN équipe";
+    btn.replaceChildren(
+      icon(
+        manager ? "user-round" : role ? "lock-keyhole-open" : "lock-keyhole",
+      ),
+      E("span", "", label),
+    );
+    btn.title = manager
+      ? "Mon compte City Hub"
       : role
         ? "Verrouiller les fiches"
-        : "PIN équipe";
+        : "Déverrouiller les fiches protégées";
+    btn.setAttribute("aria-label", btn.title);
     $("#refresh").hidden = mode !== "online";
   }
+  const paths = {
+    home: ["house", "Accueil"],
+    all: ["files", "Toutes les fiches"],
+    codes: ["scan-barcode", "Codes caisse"],
+    favorites: ["star", "Favoris"],
+    recent: ["history", "Récents"],
+    questions: ["messages-square", "Questions"],
+    manage: ["notebook-pen", "Gestion"],
+  };
+  const views = () =>
+    Object.keys(paths).filter((v) => v !== "manage" || role === "manager");
+  const more = $("#more");
+  $("#hide-more").onclick = () => more.close();
+  $("#ask").onclick = () => question();
   function nav() {
-    let n = $("#nav"),
-      c = $("#categories");
+    const n = $("#nav"),
+      dock = $("#dock"),
+      extra = $("#more-links");
     n.replaceChildren();
-    c.replaceChildren();
-    for (const [id, label, icon] of [
-      ["home", "Accueil", "⌂"],
-      ...(role === "manager" ? [["manage", "Gestion", "⚙"]] : []),
-      ["codes", "Codes caisse", "▦"],
-      ["favorites", "Favoris", "☆"],
-      ["recent", "Récents", "◷"],
-      ["questions", "Questions", "?"],
-    ]) {
-      let b = button(
-        icon + "  " + label,
-        () => go(id),
-        view === id ? "active" : "",
+    dock.replaceChildren();
+    extra.replaceChildren();
+    const main = [
+      "home",
+      "all",
+      "codes",
+      role === "manager" ? "manage" : "favorites",
+    ];
+    const section = view.startsWith("cat:") ? "all" : view;
+    function link(id, mobile = false) {
+      const [symbol, label] = paths[id];
+      const b = tool(
+        symbol,
+        mobile ? { all: "Fiches", codes: "Codes" }[id] || label : label,
+        () => {
+          more.close();
+          go(id);
+        },
+        "nav-item",
       );
-      n.append(b);
+      if (section === id) {
+        b.classList.add("active");
+        b.setAttribute("aria-current", "page");
+      }
+      if (!mobile) {
+        const count =
+          id === "favorites"
+            ? visible().filter((d) => favs.includes(d.id)).length
+            : id === "questions" && role === "manager"
+              ? state.questions.filter((q) => q.status === "open").length
+              : 0;
+        if (count) b.append(E("small", "counter", count));
+      }
+      return b;
     }
-    for (let a of cats()) {
-      let b = button(
-        a.icon + "  " + a.name,
-        () => go("cat:" + a.id),
-        view === "cat:" + a.id ? "active" : "",
-      );
-      let num = E(
-        "span",
-        "count",
-        visible().filter((d) => d.category === a.id).length,
-      );
-      b.append(num);
-      c.append(b);
+    for (const id of views()) {
+      if (id === "home" || id === "questions")
+        n.append(
+          E("div", "side-label", id === "home" ? "Bibliothèque" : "Équipe"),
+        );
+      n.append(link(id));
+      if (!main.includes(id)) extra.append(link(id));
+    }
+    for (const id of main) dock.append(link(id, true));
+    dock.append(
+      tool(
+        "menu",
+        "Menu",
+        () => more.showModal(),
+        "nav-item" + (!main.includes(section) ? " active" : ""),
+      ),
+    );
+    extra.append(
+      tool(
+        "circle-help",
+        "Poser une question",
+        () => {
+          more.close();
+          question();
+        },
+        "nav-item",
+      ),
+      tool(
+        "refresh-cw",
+        "Actualiser les fiches",
+        () => {
+          more.close();
+          sync(true);
+        },
+        "nav-item",
+      ),
+      tool(
+        "user-round",
+        "Mon compte City Hub",
+        () => location.assign("/compte/"),
+        "nav-item",
+      ),
+    );
+    const side = $("#shortcuts");
+    side.replaceChildren();
+    const last = recent.map(doc).filter(canBrowse).slice(0, 3);
+    if (last.length) {
+      side.append(E("div", "side-label", "Dernières lectures"));
+      for (const d of last)
+        side.append(tool("file-text", d.title, () => open(d.id), "shortcut"));
     }
   }
+  const snapshot = () => ({ assist: true, view, current, query, y: scrollY });
+  function remember() {
+    history.replaceState({ ...history.state, ...snapshot() }, "");
+  }
+  function step() {
+    const suffix = current
+      ? "#" + encodeURIComponent(current)
+      : view === "home"
+        ? ""
+        : "#/" + encodeURIComponent(view);
+    history.pushState(
+      { ...snapshot(), y: 0, back: true },
+      "",
+      location.pathname + suffix,
+    );
+    render();
+    window.scrollTo(0, 0);
+  }
   function go(v) {
+    remember();
     current = null;
     view = v;
     query = "";
     $("#search").value = "";
-    if (location.hash) history.replaceState(null, "", location.pathname);
-    render();
-    window.scrollTo({ top: 0, behavior: "instant" });
+    step();
   }
-  function open(id) {
+  function open(id, initial = false) {
     if (!visible().some((d) => d.id === id)) return;
+    if (!initial) remember();
     current = id;
-    query = "";
-    $("#search").value = "";
-    if (mode !== "demo") {
-      recent = [id, ...recent.filter((x) => x !== id)].slice(0, 20);
-      save("recent", recent);
-    }
-    history.replaceState(null, "", "#" + encodeURIComponent(id));
-    render();
-    window.scrollTo({ top: 0, behavior: "instant" });
+    recent = [id, ...recent.filter((x) => x !== id)].slice(0, 20);
+    save("recent", recent);
+    if (initial) {
+      remember();
+      render();
+    } else step();
   }
+  function back() {
+    if (history.state?.back) history.back();
+    else go(current ? view : "home");
+  }
+  function restore() {
+    const route = history.state;
+    current = null;
+    query = "";
+    view = "home";
+    if (route?.assist) {
+      view = route.view;
+      current = route.current;
+      query = route.query || "";
+    } else {
+      try {
+        if (location.hash.startsWith("#/"))
+          view = decodeURIComponent(location.hash.slice(2));
+        else if (location.hash) {
+          const d = decodeURIComponent(location.hash.slice(1));
+          if (visible().some((item) => item.id === d)) return open(d, true);
+        }
+      } catch {}
+    }
+    if (!views().includes(view) && !cats().some((c) => view === "cat:" + c.id))
+      view = "home";
+    $("#search").value = query;
+    render();
+    window.scrollTo(0, route?.y || 0);
+  }
+  history.scrollRestoration = "manual";
+  window.addEventListener("popstate", () => {
+    more.close();
+    restore();
+  });
   function toggle(id) {
     favs = favs.includes(id) ? favs.filter((x) => x !== id) : [...favs, id];
     save("favorites", favs);
     render();
   }
-  function list(host, items) {
+  function star(d) {
+    const on = favs.includes(d.id);
+    const b = tool(
+      "star",
+      on ? "Retirer des favoris" : "Ajouter aux favoris",
+      () => toggle(d.id),
+      "star" + (on ? " on" : ""),
+      true,
+    );
+    b.setAttribute("aria-pressed", String(on));
+    return b;
+  }
+  function list(host, items, empty = "Aucune fiche pour le moment.") {
     if (!items.length) {
-      host.append(E("div", "empty", "Aucune fiche pour le moment."));
+      const el = E("div", "empty");
+      el.append(icon("inbox"), E("span", "", empty));
+      host.append(el);
       return;
     }
-    let wrap = E("div", "list");
-    for (let d of items) {
-      let row = E("div", "entry"),
-        ic = E("span", "entry-icon", cat(d.category).icon),
-        b = button("", () => open(d.id), "entry-main");
-      b.append(
+    const group = E("div", "library");
+    for (const d of items) {
+      const row = E("div", "doc-row"),
+        b = button("", () => open(d.id), "doc-open"),
+        info = E("span", "doc-info"),
+        c = cat(d.category);
+      const code = d.type === "code" && d.status === "published" && d.code;
+      const locked = d.locked || d.lockedCode || d.blocks.some((b) => b.locked);
+      info.append(
         E("strong", "", d.title),
         E(
           "small",
           "",
-          cat(d.category).name +
-            (d.type === "code" && d.code && d.status === "published"
-              ? " · " + d.code
-              : ""),
+          c.name +
+            " · " +
+            (types[d.type] || "Fiche") +
+            (d.status !== "published" ? " · Brouillon" : ""),
         ),
       );
-      row.append(
-        ic,
-        b,
-        E(
-          "span",
-          "tag",
-          d.locked
-            ? "🔒 Équipe"
-            : d.status === "published"
-              ? d.starter
-                ? "Guide général"
-                : "Validée"
-              : "À documenter",
-        ),
-        button(
-          favs.includes(d.id) ? "★" : "☆",
-          () => toggle(d.id),
-          "star " + (favs.includes(d.id) ? "on" : ""),
-        ),
-      );
-      wrap.append(row);
+      b.append(mark(c), info);
+      if (locked) {
+        const badge = E("span", "pin");
+        badge.append(icon("lock-keyhole"), E("span", "", "PIN"));
+        b.append(badge);
+      }
+      if (code) b.append(E("span", "mini-code", code));
+      row.append(b, star(d));
+      group.append(row);
     }
-    host.append(wrap);
+    host.append(group);
   }
   function searchDocs() {
     let terms = query.trim().split(/\s+/).map(norm).filter(Boolean),
@@ -266,9 +457,12 @@
           [
             d.title,
             d.keywords,
+            d.note,
             cat(d.category).name,
             d.code,
-            ...(d.blocks || []).map((b) => b.text),
+            ...(d.blocks || [])
+              .filter((b) => b.kind !== "image")
+              .map((b) => b.text),
           ].join(" "),
         );
         let hit = text.includes(all) || terms.every((t) => text.includes(t));
@@ -285,77 +479,124 @@
   function render() {
     notice();
     nav();
-    let host = $("#content");
+    const host = $("#content"),
+      home = !current && view === "home" && !query.trim(),
+      managed = view === "manage" && !current;
     host.replaceChildren();
-    $("#hero").hidden = !!current || view === "manage" || view === "questions";
-    if (mode === "loading") return;
-    if (mode === "offline") {
-      host.append(
-        E(
-          "div",
-          "empty",
-          "La base partagée n’est pas joignable. Vérifie le déploiement Cloudflare ou ta connexion.",
-        ),
-        button("Réessayer", load, "primary"),
-      );
+    $("#hero").hidden =
+      mode !== "online" || !!current || managed || view === "questions";
+    $("#hero").classList.toggle("compact", !home);
+    $("#clear").hidden = !query;
+    $("#search").placeholder = matchMedia("(max-width:355px)").matches
+      ? "Une fiche, un code…"
+      : home
+        ? "Une fiche, un code, une procédure…"
+        : "Rechercher dans toutes les fiches";
+    $("#search").value = query;
+    document.body.dataset.view = view;
+    if (mode !== "online") {
+      if (mode === "offline") host.append(button("Réessayer", load, "primary"));
       return;
     }
-    if (setupRequired)
-      host.append(
-        E(
-          "p",
-          "muted",
-          "Les accès du magasin restent à configurer pour publier des fiches.",
-        ),
-      );
     if (current) {
-      let d = doc(current);
-      if (d && visible().includes(d)) {
-        detail(host, d);
+      const item = doc(current);
+      if (canBrowse(item)) {
+        detail(host, item);
         return;
       }
       current = null;
+      return render();
     }
     if (query.trim()) {
-      host.append(
-        title("Résultats de recherche", searchDocs().length + " fiche(s)"),
+      const found = searchDocs();
+      const head = title("Résultats", found.length.toString());
+      head.setAttribute("aria-live", "polite");
+      host.append(head);
+      list(
+        host,
+        found,
+        "Aucun résultat. Essaie un titre plus court ou un code article.",
       );
-      list(host, searchDocs());
-      host.append(button("Je ne trouve pas ma réponse", () => question(query)));
+      host.append(
+        tool(
+          "messages-square",
+          "Poser une question",
+          () => question(query),
+          "help-link",
+        ),
+      );
       return;
     }
     if (view === "home") {
-      host.append(title("Explorer les rubriques"));
-      let tiles = E("div", "tiles");
-      for (let c of cats()) {
-        let t = button("", () => go("cat:" + c.id), "tile");
+      const library = visible(),
+        published = library.filter((d) => d.status === "published");
+      const quick = $("#quick");
+      quick.replaceChildren();
+      const names = published.map((d) => norm(d.title));
+      for (const q of [
+        "Scanner",
+        "Facing",
+        "Commande",
+        "Fidélité",
+        "Four",
+        "GLS",
+        "Fermeture",
+        "Caisse",
+        "Boisson",
+      ]) {
+        if (quick.children.length >= 4) break;
+        if (names.some((t) => t.includes(norm(q))))
+          quick.append(button(q, () => searchFor(q)));
+      }
+      quick.hidden = !quick.children.length;
+      const head = title("Rubriques");
+      head.append(
+        tool("arrow-right", "Toutes les fiches", () => go("all"), "text-link"),
+      );
+      host.append(head);
+      const tiles = E("div", "tiles");
+      for (const c of cats()) {
+        const t = button("", () => go("cat:" + c.id), "tile"),
+          count = library.filter((d) => d.category === c.id).length;
         t.append(
-          E("span", "glyph", c.icon),
+          mark(c),
           E("strong", "", c.name),
           E(
             "small",
             "",
-            visible().filter((d) => d.category === c.id).length + " fiche(s)",
+            count ? count + " fiche" + (count > 1 ? "s" : "") : "Aucune fiche",
           ),
         );
         tiles.append(t);
       }
-      host.append(tiles, title("Accès rapides"));
-      list(
-        host,
-        visible()
-          .filter((d) =>
-            [
-              "Article qui ne passe pas au scanner",
-              "Faire le facing",
-              "Organiser sa journée",
-              "Préparer une commande",
-              "Boisson 33 cl",
-            ].includes(d.title),
-          )
-          .slice(0, 5),
-      );
-      host.append(button("Poser une question", () => question()));
+      host.append(tiles);
+      const saved = library.filter((d) => favs.includes(d.id));
+      const key = [
+        "Article qui ne passe pas au scanner",
+        "Faire le facing",
+        "Ouverture du magasin",
+        "Préparer une commande",
+        "Cuisson des baguettes",
+        "Boisson 33 cl",
+      ];
+      const picks = key
+        .map((t) => published.find((d) => d.title === t))
+        .filter(Boolean);
+      for (const d of published)
+        if (picks.length < 6 && !picks.includes(d)) picks.push(d);
+      if (!picks.length && !saved.length) return;
+      const h = title(saved.length ? "Mes favoris" : "Accès rapides");
+      if (saved.length)
+        h.append(
+          tool(
+            "arrow-right",
+            "Voir mes favoris",
+            () => go("favorites"),
+            "text-link",
+          ),
+        );
+      host.append(h);
+      list(host, (saved.length ? saved : picks).slice(0, 6));
       return;
     }
     if (view === "questions") {
@@ -367,23 +608,71 @@
       return;
     }
     let items = visible(),
-      label = "Fiches";
+      label = paths[view]?.[1] || "Fiches",
+      empty;
     if (view === "codes") {
       items = items.filter((d) => d.type === "code");
-      label = "Codes caisse";
-    } else if (view === "favorites") {
+      empty = "Aucun code article disponible.";
+    }
+    if (view === "favorites") {
       items = items.filter((d) => favs.includes(d.id));
-      label = "Mes favoris";
-    } else if (view === "recent") {
-      items = recent.map(doc).filter((d) => d && visible().includes(d));
-      label = "Consultées récemment";
-    } else if (view.startsWith("cat:")) {
-      let id = view.slice(4);
+      empty = "Touche l’étoile d’une fiche pour la retrouver ici.";
+    }
+    if (view === "recent") {
+      items = recent.map(doc).filter(canBrowse);
+      empty = "Tes dernières consultations apparaîtront ici.";
+    }
+    if (view.startsWith("cat:")) {
+      const id = view.slice(4);
       items = items.filter((d) => d.category === id);
       label = cat(id).name;
     }
-    host.append(title(label, items.length + " fiche(s)"));
-    list(host, items);
+    const head = title(
+      label,
+      items.length + " fiche" + (items.length > 1 ? "s" : ""),
+    );
+    if (view.startsWith("cat:") || view === "all") {
+      const selectCat = select(
+        head,
+        "",
+        [
+          ["all", "Toutes les rubriques"],
+          ...cats().map((c) => ["cat:" + c.id, c.name]),
+        ],
+        view,
+      );
+      selectCat.setAttribute("aria-label", "Afficher une rubrique");
+      selectCat.onchange = () => go(selectCat.value);
+    }
+    if (
+      role === "manager" &&
+      (view.startsWith("cat:") || view === "codes" || view === "all")
+    ) {
+      head.append(
+        tool(
+          "plus",
+          view === "codes" ? "Ajouter un code" : "Nouvelle fiche",
+          () => edit(),
+          "text-link add-here",
+        ),
+      );
+    }
+    host.append(head);
+    list(host, items, empty);
+    if (
+      !items.length &&
+      role !== "manager" &&
+      (view.startsWith("cat:") || view === "codes" || view === "all")
+    ) {
+      host.append(
+        tool(
+          "messages-square",
+          "Demander une fiche",
+          () => question(label + " · "),
+          "help-link",
+        ),
+      );
+    }
   }
   function lockedBox(label) {
     let b = E("div", "locked-box");
@@ -392,22 +681,31 @@
     for (let i = 0; i < 3; i++) fake.append(E("span"));
     b.append(
       fake,
-      E("strong", "", "🔒 " + label),
+      E("strong", "", label),
       E("p", "muted", "Cette information est réservée à l’équipe."),
-      button(
-        "Déverrouiller avec le code équipe",
+      tool(
+        "lock-keyhole",
+        "Déverrouiller avec le PIN",
         () => login("team"),
         "primary",
       ),
     );
+    b.querySelector("strong").prepend(icon("lock-keyhole"));
     return b;
   }
   function detail(host, d, previewOnly = false) {
-    if (!previewOnly)
-      host.append(button("← Retour aux fiches", () => go(view)));
+    if (!previewOnly) {
+      const bar = E("div", "reader-tools");
+      bar.append(tool("arrow-left", "Retour", back, "ghost"), star(d));
+      if (role === "manager")
+        bar.append(tool("pen-line", "Modifier", () => edit(d), "primary"));
+      host.append(bar);
+    }
     let a = E("article", "detail");
+    const meta = E("div", "doc-meta");
+    meta.append(mark(cat(d.category)), E("strong", "", cat(d.category).name));
     a.append(
-      E("span", "tag", cat(d.category).name),
+      meta,
       E("h1", "", d.title),
       E(
         "span",
@@ -415,7 +713,9 @@
         d.status === "published"
           ? d.starter
             ? "Guide général · à adapter au magasin"
-            : "Validée · " + (d.updated || "")
+            : d.updated
+              ? "Publiée le " + d.updated.split("-").reverse().join("/")
+              : "Publiée"
           : "Non validée · Ne pas utiliser comme consigne",
       ),
     );
@@ -429,7 +729,7 @@
         E(
           "div",
           "warning",
-          "Cette fiche reste à documenter et à faire valider par un responsable. Aucun code ni réglage n’a été inventé.",
+          "Cette fiche attend la validation d’un responsable.",
         ),
       );
     else if (d.starter)
@@ -437,10 +737,17 @@
         E(
           "div",
           "warning",
-          "Bonnes pratiques générales, pas une procédure officielle Carrefour ni une validation par le responsable du magasin.",
+          "Guide général à adapter aux consignes du magasin.",
         ),
       );
-    if (d.lockedCode) a.append(lockedBox("Code article protégé"));
+    const hiddenBlocks = d.blocks.filter((block) => block.locked).length;
+    if (d.lockedCode)
+      a.append(
+        lockedBox(
+          hiddenBlocks ? "Code et contenu protégés" : "Code article protégé",
+        ),
+      );
+    let prompted = !!d.lockedCode;
     if (d.type === "code" && d.code && d.status === "published") {
       a.append(
         E("h3", "", "Code article"),
@@ -458,7 +765,15 @@
     if (d.note) a.append(E("p", "", d.note));
     for (let [i, b] of (d.blocks || []).entries()) {
       if (b.locked) {
-        a.append(lockedBox("Information protégée"));
+        if (!prompted)
+          a.append(
+            lockedBox(
+              hiddenBlocks > 1
+                ? "Informations protégées"
+                : "Information protégée",
+            ),
+          );
+        prompted = true;
         continue;
       }
       if (b.kind === "steps" || b.kind === "checklist") {
@@ -523,11 +838,7 @@
     }
     let actions = E("div", "actionbar");
     actions.append(
-      button(
-        favs.includes(d.id) ? "★ Retirer des favoris" : "☆ Ajouter aux favoris",
-        () => toggle(d.id),
-      ),
-      button("Copier le lien", async () => {
+      tool("link", "Copier le lien", async () => {
         try {
           await navigator.clipboard.writeText(location.href);
           toast("Lien copié");
@@ -535,19 +846,19 @@
           toast("Copier l’adresse du navigateur");
         }
       }),
-      button("Signaler / proposer une correction", () => question(d.title)),
+      tool("messages-square", "Signaler une erreur", () => question(d.title)),
     );
-    if (mode === "demo" || role === "manager")
+    if (role === "manager")
       actions.append(
-        button("Modifier la fiche", () => edit(d), "primary"),
-        button("Historique", () => historyFor(d)),
-        button("Supprimer", () => changeDocs([d], "trash"), "danger"),
+        tool("history", "Historique", () => historyFor(d)),
+        tool("trash-2", "Supprimer", () => changeDocs([d], "trash"), "danger"),
       );
     a.append(actions);
     host.append(a);
   }
   function dialog(t, submit, handler) {
     dirty = false;
+    $(".draft-save")?.remove();
     $("#dialog").classList.remove("editor");
     $("#submit").classList.remove("delete-btn");
     $("#fields").oninput = $("#fields").onchange = null;
@@ -557,13 +868,14 @@
     $("#submit").textContent = submit;
     $("#form").onsubmit = async (e) => {
       e.preventDefault();
-      if (busy) return;
+      if (busy || (!e.submitter && $("#dialog").classList.contains("editor")))
+        return;
       busy = true;
       $("#fields").inert = true;
       $("#formError").textContent = "";
       $("#submit").disabled = true;
       try {
-        await handler();
+        await handler(e.submitter);
         $("#dialog").close();
       } catch (err) {
         $("#formError").textContent = err.message;
@@ -645,6 +957,119 @@
       bitmap.close();
     }
   }
+  function editLines(card, block) {
+    const group = E("div", "edit-lines"),
+      isStep = block.kind === "steps";
+    card.append(group);
+    const lines = block.text.split(/\r?\n/);
+    function saveLines() {
+      dirty = true;
+      block.text = lines.join("\n");
+    }
+    function redraw(focus = -1) {
+      group.replaceChildren();
+      lines.forEach((value, i) => {
+        const row = E("div", "line-row"),
+          txt = E("textarea");
+        txt.rows = 1;
+        txt.value = value;
+        txt.placeholder = isStep ? "Décris cette étape" : "À vérifier";
+        txt.setAttribute(
+          "aria-label",
+          (isStep ? "Étape " : "Élément ") + (i + 1),
+        );
+        const fit = () => {
+          txt.style.height = "auto";
+          txt.style.height = Math.max(42, txt.scrollHeight + 3) + "px";
+        };
+        txt.oninput = () => {
+          // Some IMEs finish dispatching input after the line has been replaced.
+          if (!txt.isConnected) return;
+          const parts = txt.value.split(/\r?\n/);
+          lines.splice(i, 1, ...parts);
+          saveLines();
+          if (parts.length > 1) redraw(i + parts.length - 1);
+          else fit();
+        };
+        txt.onkeydown = (e) => {
+          if (e.key === "Enter" && !e.isComposing) {
+            e.preventDefault();
+            const pos = txt.selectionStart;
+            lines.splice(
+              i,
+              1,
+              txt.value.slice(0, pos),
+              txt.value.slice(txt.selectionEnd),
+            );
+            saveLines();
+            redraw(i + 1);
+          }
+        };
+        row.append(E("span", "line-number", isStep ? i + 1 : "□"), txt);
+        const move = tool(
+          "arrow-up",
+          "Remonter la ligne " + (i + 1),
+          () => {
+            [lines[i - 1], lines[i]] = [lines[i], lines[i - 1]];
+            saveLines();
+            redraw(i - 1);
+          },
+          "mini",
+          true,
+        );
+        move.disabled = !i;
+        row.append(
+          move,
+          tool(
+            "x",
+            "Retirer la ligne " + (i + 1),
+            () => {
+              const before = lines.splice(i, 1)[0];
+              if (!lines.length) lines.push("");
+              saveLines();
+              redraw();
+              if (before) {
+                const undo = tool(
+                  "undo-2",
+                  "Rétablir la ligne",
+                  () => {
+                    if (lines.length === 1 && !lines[0]) lines.length = 0;
+                    lines.splice(i, 0, before);
+                    saveLines();
+                    redraw(i);
+                  },
+                  "ghost",
+                );
+                group.append(undo);
+              }
+            },
+            "mini danger",
+            true,
+          ),
+        );
+        group.append(row);
+        requestAnimationFrame(fit);
+      });
+      group.append(
+        tool(
+          "plus",
+          isStep ? "Ajouter une étape" : "Ajouter un élément",
+          () => {
+            lines.push("");
+            saveLines();
+            redraw(lines.length - 1);
+          },
+          "line-add",
+        ),
+      );
+      if (focus >= 0) {
+        const t = group.querySelectorAll("textarea")[focus];
+        t.focus();
+        t.setSelectionRange(t.value.length, t.value.length);
+      }
+    }
+    redraw();
+  }
   function edit(d, duplicate = false) {
     if (role !== "manager") return;
     const original = d
@@ -652,8 +1077,10 @@
       : {
           id: uid(),
           title: "",
-          category: filters.cat || cats()[0]?.id,
-          type: "guide",
+          category: view.startsWith("cat:")
+            ? view.slice(4)
+            : (view === "manage" && filters.cat) || cats()[0]?.id,
+          type: view === "codes" ? "code" : "guide",
           keywords: "",
           code: "",
           blocks: [],
@@ -675,16 +1102,23 @@
           ? "Modifier la fiche"
           : "Nouvelle fiche",
       "Enregistrer",
-      async () => {
+      async (submitter) => {
+        status = submitter === draftBtn ? "draft" : "published";
         if (processing)
           throw Error("Patiente pendant la préparation de la photo.");
         const entry = collect();
         if (!entry.title || !entry.category)
           throw Error("Indique le titre et la rubrique.");
-        if (entry.status === "published" && !readyDoc(entry))
+        if (entry.status === "published" && !readyDoc(entry)) {
+          panel(0);
+          if (entry.type === "code") code.focus();
+          else (area.querySelector("textarea") || note).focus();
           throw Error(
-            "Ajoute un code, une précision ou une étape avant de publier.",
+            entry.type === "code"
+              ? "Saisis le code article avant de publier."
+              : "Ajoute un résumé ou un bloc de contenu avant de publier.",
           );
+        }
         for (const b of entry.blocks) {
           if (b.kind === "image" && b.text.startsWith("data:image/")) {
             const photo = await api("photo", "POST", { data: b.text });
@@ -711,7 +1145,9 @@
         else next.docs[index] = entry;
         const message =
           entry.status === "published"
-            ? "Fiche publiée"
+            ? wasLive
+              ? "Modifications enregistrées"
+              : "Fiche publiée"
             : "Brouillon enregistré";
         try {
           await mutate(next, message);
@@ -762,68 +1198,165 @@
       original.category,
     );
     const type = select(grid, "Format", Object.entries(types), original.type);
-    const status = select(
-      grid,
-      "Publication",
-      [
-        ["draft", "Brouillon"],
-        ["published", "Publiée"],
-      ],
-      original.status,
-    );
+    const wasLive = d?.status === "published" && !duplicate;
+    let status = original.status;
+    const settings = E("div", "edit-settings");
+    h.append(settings);
     const visibility = select(
-      grid,
-      "Accès",
+      settings,
+      "Qui peut lire cette fiche ?",
       [
-        ["public", "Sans PIN"],
-        ["team", "PIN équipe requis"],
+        ["public", "Équipe connectée, sans PIN"],
+        ["team", "Équipe avec PIN"],
       ],
       original.visibility || "team",
     );
     const privacy = E("p", "edit-hint");
-    form.append(privacy);
+    settings.append(privacy);
     const article = E("div", "article-code");
     form.append(article);
     const code = field(article, "Code article", "code", original.code);
     const codeProtect = checkbox(
       article,
-      "Protéger le code avec le PIN équipe",
+      "Masquer le code sans PIN",
       original.protectedCode,
     );
     const note = field(
       form,
-      "Résumé ou précision",
+      "Résumé (facultatif)",
       "note",
       original.note,
       "textarea",
     );
+    note.placeholder = "La consigne à retenir en une phrase…";
     note.rows = 2;
     const keywords = field(
-      form,
+      settings,
       "Mots-clés de recherche",
       "keywords",
       original.keywords,
     );
     keywords.placeholder = "Ex. livraison, retrait, commande";
+    const lockStats = E("p", "edit-hint");
+    settings.append(lockStats);
+    const draftBtn = button(
+      wasLive ? "Dépublier" : "Garder en brouillon",
+      null,
+      "draft-save",
+    );
+    draftBtn.type = "submit";
+    draftBtn.onclick = (e) => {
+      e.preventDefault();
+      if (
+        busy ||
+        (wasLive &&
+          !confirm(
+            "Retirer la fiche de la consultation et conserver tes changements en brouillon ?",
+          ))
+      )
+        return;
+      $("#form").requestSubmit(draftBtn);
+    };
+    $("#submit").before(draftBtn);
+    $("#submit").textContent = wasLive ? "Enregistrer" : "Publier";
+    const tabs = [];
+    function panel(id) {
+      const panes = [form, settings, preview];
+      panes.forEach((el, i) => {
+        el.hidden = id !== i;
+        tabs[i].setAttribute("aria-pressed", String(i === id));
+      });
+      preview.replaceChildren();
+      const entry = collect();
+      const total = entry.blocks.filter((b) => b.protected).length;
+      lockStats.textContent =
+        (total
+          ? total + " bloc" + (total > 1 ? "s" : "") + " avec PIN. "
+          : "") +
+        (entry.protectedCode && entry.code ? "Code article masqué. " : "") +
+        "Tu peux protéger chaque bloc dans Contenu.";
+      if (id === 2) {
+        const pin =
+          entry.visibility === "team" ||
+          total ||
+          (entry.code && entry.protectedCode);
+        const amount = E("div", "preview-bar");
+        const renderPreview = (locked) => {
+          const example = {
+            ...entry,
+            status: "published",
+            title: entry.title || "Sans titre",
+          };
+          if (locked) {
+            example.locked = entry.visibility === "team";
+            if (entry.protectedCode && entry.code) {
+              example.code = "";
+              example.lockedCode = true;
+            }
+            example.blocks = entry.blocks.map((b) =>
+              b.protected ? { locked: true } : b,
+            );
+          }
+          preview.replaceChildren(amount);
+          detail(preview, example, true);
+          preview
+            .querySelectorAll(".locked-box button")
+            .forEach((btn) => btn.remove());
+          preview
+            .querySelectorAll(".detail button")
+            .forEach((btn) => (btn.disabled = true));
+          preview.querySelectorAll("input").forEach((el) => {
+            el.checked = false;
+            el.onchange = null;
+          });
+        };
+        if (pin) {
+          const access = select(
+            amount,
+            "Aperçu employé",
+            [
+              ["locked", "Sans PIN"],
+              ["open", "Avec PIN"],
+            ],
+            "locked",
+          );
+          access.onchange = () => renderPreview(access.value === "locked");
+        } else amount.append(E("span", "muted", "Vue employé · sans PIN"));
+        renderPreview(pin);
+      }
+      if (id === 0)
+        requestAnimationFrame(() =>
+          area.querySelectorAll(".line-row textarea").forEach((t) => {
+            t.style.height = "auto";
+            t.style.height = Math.max(42, t.scrollHeight + 3) + "px";
+          }),
+        );
+      h.scrollTop = 0;
+    }
+    for (const [i, [glyph, label]] of [
+      ["file-pen-line", "Contenu"],
+      ["sliders-horizontal", "Réglages"],
+      ["eye", "Aperçu"],
+    ].entries()) {
+      const btn = tool(glyph, label, () => panel(i));
+      switcher.append(btn);
+      tabs.push(btn);
+    }
     function update() {
-      $("#submit").textContent =
-        status.value === "draft"
-          ? d?.status === "published" && !duplicate
-            ? "Dépublier"
-            : "Enregistrer le brouillon"
-          : d?.status === "published" && !duplicate
-            ? "Enregistrer"
-            : "Publier";
       article.hidden = type.value !== "code" && !code.value;
       privacy.textContent =
         visibility.value === "team"
-          ? "Le titre reste visible. Le PIN protège le contenu de la fiche."
-          : "Le résumé et les mots-clés sont visibles sans PIN. Protège les blocs sensibles séparément.";
+          ? "Le titre reste visible. Le PIN protège tout le contenu."
+          : "Le titre, le résumé et les mots-clés sont visibles par l’équipe connectée. Seuls les blocs cochés et les codes protégés demandent le PIN.";
     }
-    status.onchange = visibility.onchange = type.onchange = update;
+    visibility.onchange = type.onchange = update;
     update();
-    h.oninput = () => (dirty = true);
-    h.onchange = () => (dirty = true);
+    h.oninput = h.onchange = (e) => {
+      if (!preview.contains(e.target)) {
+        dirty = true;
+        $("#formError").textContent = "";
+      }
+    };
     function checkbox(parent, label, checked) {
       const l = E("label", "checkrow"),
         input = E("input");
@@ -843,7 +1376,7 @@
         protectedCode: codeProtect.checked,
         note: note.value.trim(),
         keywords: keywords.value.trim(),
-        status: status.value,
+        status,
         visibility: visibility.value,
         starter: false,
         updated: today(),
@@ -852,25 +1385,6 @@
           .filter((b) => b.text),
       };
     }
-    const show = button("Aperçu", () => {
-      preview.hidden = !preview.hidden;
-      form.hidden = !preview.hidden;
-      show.textContent = preview.hidden ? "Aperçu" : "Retour à l’édition";
-      preview.replaceChildren();
-      if (!preview.hidden) {
-        const entry = { ...collect(), status: "published" };
-        preview.append(
-          E(
-            "p",
-            "edit-hint",
-            "Aperçu après publication · contenu déverrouillé",
-          ),
-        );
-        detail(preview, entry, true);
-      }
-      h.scrollTop = 0;
-    });
-    switcher.append(E("strong", "", "Contenu de la fiche"), show);
     const kinds = [
       ["text", "Texte"],
       ["steps", "Étapes"],
@@ -886,19 +1400,30 @@
     if (!d) blocks.push({ kind: "text", text: "" });
     for (const [kind, title] of kinds)
       add.append(
-        button("+ " + title, () => {
-          if (blocks.length >= 100) {
-            $("#formError").textContent = "100 blocs maximum.";
-            return;
-          }
-          blocks.push({ kind, text: "" });
-          dirty = true;
-          draw();
-          area.lastElementChild.scrollIntoView({ block: "nearest" });
-          area.lastElementChild
-            .querySelector("textarea")
-            .focus({ preventScroll: true });
-        }),
+        tool(
+          {
+            steps: "list-ordered",
+            link: "link",
+            image: "image",
+            warning: "triangle-alert",
+            text: "type",
+            checklist: "list-checks",
+          }[kind],
+          title,
+          () => {
+            if (blocks.length >= 100) {
+              $("#formError").textContent = "100 blocs maximum.";
+              return;
+            }
+            blocks.push({ kind, text: "" });
+            dirty = true;
+            draw();
+            area.lastElementChild.scrollIntoView({ block: "nearest" });
+            area.lastElementChild
+              .querySelector("textarea")
+              .focus({ preventScroll: true });
+          },
+        ),
       );
     function draw() {
       area.replaceChildren();
@@ -908,6 +1433,7 @@
         area.append(card);
         card.append(top);
         const kind = select(top, "Bloc " + (i + 1), kinds, b.kind);
+        card.dataset.kind = b.kind;
         kind.onchange = () => {
           if (b.kind === "image" && /^(photo:|data:)/.test(b.text)) {
             if (
@@ -924,19 +1450,18 @@
         };
         const controls = E("div", "part-controls");
         top.append(controls);
-        for (const [label, step] of [
-          ["↑", -1],
-          ["↓", 1],
-        ]) {
-          const move = button(label, () => {
-            [blocks[i], blocks[i + step]] = [blocks[i + step], blocks[i]];
-            dirty = true;
-            draw();
-            area.children[i + step].scrollIntoView({ block: "nearest" });
-          });
-          move.setAttribute(
-            "aria-label",
+        for (const step of [-1, 1]) {
+          const move = tool(
+            step === 1 ? "arrow-down" : "arrow-up",
             step === 1 ? "Descendre le bloc" : "Monter le bloc",
+            () => {
+              [blocks[i], blocks[i + step]] = [blocks[i + step], blocks[i]];
+              dirty = true;
+              draw();
+              area.children[i + step].scrollIntoView({ block: "nearest" });
+            },
+            "",
+            true,
           );
           move.disabled = !blocks[i + step];
           controls.append(move);
@@ -967,7 +1492,8 @@
         const image = b.kind === "image" && /^(photo:|data:)/.test(b.text);
         text.value = image ? "" : b.text;
         text.oninput = () => (b.text = text.value);
-        if (!image) card.append(text);
+        if (["steps", "checklist"].includes(b.kind)) editLines(card, b);
+        else if (!image) card.append(text);
         if (b.kind === "image") {
           if (image) {
             const img = E("img");
@@ -1020,9 +1546,10 @@
       });
     }
     name.oninvalid = () => {
-      if (form.hidden) show.click();
+      if (form.hidden) panel(0);
     };
     draw();
+    panel(0);
     name.focus();
     h.scrollTop = 0;
   }
@@ -1194,6 +1721,7 @@
         throw Error("Complète le contenu ou le code avant de publier.");
       const ids = new Set(items.map((d) => d.id)),
         next = clone(state);
+      const removedCurrent = (trash || purge) && ids.has(current);
       if (purge)
         next.docs = next.docs.filter(
           (d) => !ids.has(d.id) || d.status !== "trash",
@@ -1216,7 +1744,7 @@
               ? "Restauration en brouillon effectuée"
               : "État mis à jour",
       );
-      if (current && ids.has(current) && (trash || purge)) go("manage");
+      if (removedCurrent) go("manage");
     });
     h.append(
       E(
@@ -1251,7 +1779,7 @@
     heading.append(E("h1", "", "Gestion des fiches"));
     head.append(
       heading,
-      button("+ Nouvelle fiche", () => edit(), "primary"),
+      tool("plus", "Nouvelle fiche", () => edit(), "primary"),
     );
     const results = E("div", "desk-results"),
       summary = E("div", "desk-summary");
@@ -1423,15 +1951,22 @@
             ),
           );
         else {
-          const menu = button("•••", () => actionSheet(d));
+          const menu = tool(
+            "ellipsis",
+            "Options",
+            () => actionSheet(d),
+            "",
+            true,
+          );
           menu.setAttribute("aria-label", "Options de " + d.title);
           actions.append(
-            button("Modifier", () => edit(d), "desk-edit"),
+            tool("pen-line", "Modifier", () => edit(d), "desk-edit"),
             menu,
           );
         }
         row.append(
           box,
+          mark(ct),
           info,
           E("span", "desk-status " + d.status, statuses[d.status]),
           actions,
@@ -1452,7 +1987,13 @@
           ),
         );
     }
-    tools.append(E("summary", "", "Rubriques, accès et sauvegardes"));
+    const settingsTitle = E("summary");
+    settingsTitle.append(
+      icon("settings-2"),
+      E("span", "", "Rubriques, accès et sauvegardes"),
+      icon("chevron-down"),
+    );
+    tools.append(settingsTitle);
     const bar = E("div", "actionbar");
     bar.append(
       button("+ Nouvelle rubrique", () => categoryEdit()),
@@ -1533,15 +2074,19 @@
   function questions(host) {
     host.append(
       title("Questions de l’équipe"),
-      button("+ Poser une question", () => question(), "primary"),
-      button("Proposer une fiche", () => question("Proposition de fiche : ")),
+      tool("plus", "Poser une question", () => question(), "primary"),
+      tool("file-pen-line", "Proposer une fiche", () =>
+        question("Proposition de fiche – "),
+      ),
     );
-    if (role !== "manager" && mode !== "demo") {
+    if (role !== "manager") {
       host.append(
         E("p", "muted", "Les questions sont transmises aux responsables."),
       );
       return;
     }
+    if (!state.questions.length)
+      host.append(E("div", "empty", "Aucune question pour le moment."));
     for (let q of state.questions) {
       let r = E("div", "entry");
       r.append(
@@ -1594,7 +2139,6 @@
     const h = dialog("Fiches protégées", "Déverrouiller", async () => {
       await api("login", "POST", { code: code.value.trim() });
       await load();
-      openFromHash();
     });
     const code = field(h, "PIN équipe (6 chiffres)", "code", "", "password");
     code.inputMode = "numeric";
@@ -1653,30 +2197,49 @@
   $("#theme").onclick = () => {
     document.body.classList.toggle("dark");
     save("dark", document.body.classList.contains("dark"));
+    theme();
   };
   if (read("dark", false)) document.body.classList.add("dark");
-  $("#search").oninput = (e) => {
-    query = e.target.value;
-    current = null;
-    view = "home";
+  theme();
+  function searchFor(text) {
+    query = text;
     render();
+    remember();
+    if (text.trim()) window.scrollTo(0, 0);
+  }
+  $("#search").oninput = (e) => searchFor(e.target.value);
+  $("#search").onkeydown = (e) => {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      searchFor("");
+    }
+    if (e.key === "Enter" && query.trim()) {
+      const first = searchDocs()[0];
+      if (first) open(first.id);
+    }
   };
-  for (let q of ["boisson 33cl", "four", "Uber Eats", "GLS", "fermeture"])
-    $("#quick").append(
-      button(q, () => {
-        query = q;
-        view = "home";
-        current = null;
-        $("#search").value = q;
-        render();
-      }),
-    );
+  $("#clear").onclick = () => {
+    searchFor("");
+    $("#search").focus();
+  };
+
   $("#closeDialog").onclick = $("#cancel").onclick = cancelDialog;
   $("#dialog").oncancel = (e) => {
     e.preventDefault();
     cancelDialog();
   };
+  $("#form").addEventListener("keydown", (event) => {
+    if (
+      event.key === "Enter" &&
+      !event.isComposing &&
+      event.target.matches("input") &&
+      $("#dialog").classList.contains("editor")
+    ) {
+      event.preventDefault();
+    }
+  });
   document.addEventListener("keydown", (e) => {
+    if (more.open) return;
     if (
       e.key === "/" &&
       view === "manage" &&
@@ -1699,12 +2262,6 @@
       $("#search").focus();
     }
   });
-  function openFromHash() {
-    if (location.hash) {
-      try {
-        open(decodeURIComponent(location.hash.slice(1)));
-      } catch {}
-    }
-  }
-  load().then(openFromHash);
+
+  load().then(restore);
 })();
