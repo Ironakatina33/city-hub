@@ -2253,3 +2253,330 @@ button.primary.delete-btn:not(:disabled):hover {
   border-color: #b52637;
   color: #fff;
 }
+.board {
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  margin-top: 20px;
+  padding: 12px 18px;
+  box-shadow: var(--shadow);
+}
+.board .section-title {
+  margin: 0;
+  color: var(--brand);
+}
+.board .section-title h2 {
+  color: var(--ink);
+  font-size: 17px;
+}
+.brief {
+  background: transparent;
+  display: flex;
+  width: 100%;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  padding: 13px 0 6px;
+  margin-top: 8px;
+}
+.brief span {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.brief small {
+  color: var(--muted);
+  font-weight: 550;
+}
+.brief span small {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.brief > small {
+  font-size: 12px;
+  color: var(--brand);
+  max-width: 28%;
+}
+.cash-tools,
+.cash-filters,
+.presets,
+.format {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+  align-items: center;
+}
+.cash-tools button,
+.cash-filters button,
+.presets button,
+.format button {
+  font-size: 13px;
+  padding: 9px 13px;
+}
+.cash-filters button {
+  border-radius: 30px;
+}
+.cash-tools button[aria-pressed="true"],
+.cash-filters button[aria-pressed="true"] {
+  color: var(--panel);
+  background: var(--brand);
+}
+.cash-grid,
+.keys {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+}
+.keys {
+  grid-template-columns: repeat(3, 1fr);
+  max-width: 420px;
+  gap: 6px;
+  margin: 15px auto;
+}
+.keys button {
+  font-size: 18px;
+  padding: 9px;
+}
+.keys button:nth-child(10) {
+  font-size: 13px;
+  color: var(--danger);
+}
+.product {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  overflow-wrap: anywhere;
+  text-align: left;
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+.product img {
+  object-fit: contain;
+  max-width: 100%;
+  height: 88px;
+  align-self: center;
+}
+.digits {
+  display: block;
+  color: var(--brand);
+  font-weight: 800;
+  font-size: 21px;
+  letter-spacing: 0.03em;
+  margin-top: auto;
+  max-width: 100%;
+}
+.launch {
+  margin: 16px 0 6px;
+}
+dialog.guide {
+  width: min(95vw, 570px);
+  padding: 24px;
+  overflow-wrap: anywhere;
+}
+.guide progress {
+  width: 100%;
+  margin: 16px 0 10px;
+  accent-color: var(--brand);
+  height: 12px;
+}
+.guide-meta {
+  color: var(--brand);
+  font-weight: 800;
+  font-size: 14px;
+}
+.guide h2 {
+  white-space: pre-wrap;
+  line-height: 1.4;
+  font-size: 22px;
+  margin-top: 12px;
+}
+.guide img {
+  max-height: 46vh;
+  max-width: 100%;
+  display: block;
+  margin: 10px auto;
+}
+.timer {
+  text-align: center;
+  background: var(--bg);
+  border-radius: 16px;
+  padding: 14px 0;
+  margin: 20px 0 6px;
+}
+.timer strong {
+  display: block;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  font-size: clamp(28px, 6vw, 43px);
+  color: var(--brand);
+}
+.timer button {
+  margin: 4px;
+}
+.handle {
+  cursor: grab;
+  color: var(--muted);
+  font-size: 24px;
+  align-self: center;
+}
+.edit-part.drop {
+  border-color: var(--brand);
+  background: var(--tint);
+}
+.presets {
+  margin-bottom: 0;
+}
+.presets button {
+  color: var(--brand);
+  background: var(--tint);
+  border: none;
+}
+.format {
+  margin: 0;
+  gap: 6px;
+}
+.format button {
+  padding: 5px 12px;
+}
+.format button:last-child {
+  font-style: italic;
+  font-weight: 500;
+}
+.clock {
+  color: var(--brand);
+}
+.compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  flex-basis: 100%;
+  white-space: pre-wrap;
+}
+.compare > div {
+  border-radius: 12px;
+  padding: 12px;
+  background: var(--bg);
+  overflow-wrap: anywhere;
+}
+#fields .entry {
+  flex-wrap: wrap;
+}
+.auto {
+  color: var(--green);
+}
+@media (max-width: 700px) {
+  .cash-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .cash-tools button {
+    font-size: 12px;
+    gap: 5px;
+    padding: 10px;
+  }
+  .cash-tools .ico {
+    width: 16px;
+  }
+  .board {
+    padding: 9px 12px;
+    margin-top: 14px;
+  }
+  .board .section-title h2 {
+    font-size: 15px;
+    letter-spacing: -0.4px;
+  }
+  .board .section-title > .ico {
+    width: 16px;
+  }
+  .board .section-title {
+    gap: 5px;
+  }
+  .board .text-link {
+    padding: 8px 0;
+  }
+  .handle {
+    display: none;
+  }
+  .presets {
+    gap: 5px;
+  }
+  .presets button {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .line-row .mini {
+    padding: 6px;
+  }
+  .compare {
+    grid-template-columns: 1fr;
+  }
+  .keys button {
+    min-height: 44px;
+  }
+  .product {
+    padding: 12px;
+  }
+  .digits {
+    font-size: 18px;
+  }
+}
+.direct-edit {
+  cursor: pointer;
+  border-radius: 6px;
+}
+.direct-edit:hover,
+.direct-edit:focus-visible {
+  background: var(--tint);
+  outline: 2px dashed var(--brand);
+}
+.board .text-link,
+.section-title .add-here {
+  flex-direction: row;
+}
+@media (min-width: 900px) {
+  .cash-grid {
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  }
+  .keys {
+    margin-left: 0;
+  }
+}
+@media (min-width: 900px) {
+  #content:has(> .keys) {
+    display: grid;
+    grid-template-columns: minmax(276px, 31%) minmax(0, 1fr);
+    column-gap: 26px;
+    align-items: start;
+  }
+  #content:has(> .keys) > .section-title,
+  #content:has(> .keys) > .cash-tools {
+    grid-column: 1/-1;
+  }
+  #content > .keys {
+    margin: 14px 0;
+    max-width: none;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--panel);
+  }
+  #content > .keys button {
+    background: var(--bg);
+    padding: 14px 4px;
+  }
+  #content > .keys button:hover {
+    background: var(--tint);
+  }
+  .cash-results {
+    min-width: 0;
+  }
+}

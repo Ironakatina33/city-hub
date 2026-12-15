@@ -30,7 +30,20 @@
   if((pending||Date.now()>=renew)&&!await check())throw Error('Connexion City Hub requise.');
   return access.ticket;
  }
- window.CityHubGate={ready:check(),check,ticket};
+  async function draftKey() {
+    if (!access?.owner || root.dataset.hubAccess !== 'member') throw Error('Session requise');
+    const {scope}=access;
+    if (!scope) throw Error("Session requise");
+    const bytes = await crypto.subtle.digest(
+      "SHA-256",
+      new TextEncoder().encode("assist6:" + scope),
+    );
+    return crypto.subtle.importKey("raw", bytes, "AES-GCM", false, [
+      "encrypt",
+      "decrypt",
+    ]);
+  }
+ window.CityHubGate={ready:check(),check,ticket,draftKey};
  window.addEventListener('pageshow',e=>{if(e.persisted){root.dataset.hubAccess='checking';check()}});
  document.addEventListener('visibilitychange',()=>{
   if(document.hidden){root.dataset.hubAccess='checking';renew=0}
