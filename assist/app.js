@@ -438,7 +438,20 @@
             (d.status !== "published" ? " · Brouillon" : ""),
         ),
       );
-      b.append(mark(c), info);
+      if (
+        d.status === "published" &&
+        !d.locked &&
+        d.note &&
+        !d.starter &&
+        query.trim()
+      )
+        info.append(E("span", "answer", d.note));
+      const picture =
+        code &&
+        d.blocks.find(
+          (b) => b.kind === "image" && !b.locked && b.text.startsWith("photo:"),
+        );
+      b.append(picture ? photo(picture) : mark(c), info);
       if (locked) {
         const badge = E("span", "pin");
         badge.append(icon("lock-keyhole"), E("span", "", "PIN"));
@@ -450,33 +463,216 @@
     }
     host.append(group);
   }
+  // Only index text delivered to this user. Do not retain an index after locking.
+  const aliases = {
+    cb: ["carte bancaire", "carte bleue", "tpe", "paiement carte"],
+    tpe: ["terminal de paiement", "carte bancaire", "cb"],
+    monnaie: ["especes", "liquide"],
+    especes: ["monnaie", "liquide"],
+    colis: ["vinted", "gls", "mondial relay", "chronopost", "relais"],
+    paquet: ["colis", "vinted", "gls"],
+    relais: ["vinted", "gls", "colis"],
+    four: ["cuisson", "enfourner"],
+    cuisson: ["four"],
+    fle: ["fruits et legumes", "fruits legumes"],
+    dlc: ["date limite", "peremption", "controle des dates"],
+    promo: ["promotion", "reduction", "remise"],
+    reduc: ["reduction", "remise"],
+    scanner: ["scan", "code barre", "douchette"],
+    scan: ["scanner", "code barre", "douchette"],
+    annuler: ["annulation", "supprimer"],
+    annulation: ["annuler"],
+    retour: ["remboursement", "rembourser", "echange"],
+    remboursement: ["retour", "rembourser"],
+    ouverture: ["ouvrir"],
+    fermeture: ["fermer"],
+    fermer: ["fermeture"],
+    ouvrir: ["ouverture"],
+    sav: ["service apres vente", "assistance"],
+    tel: ["telephone", "contact"],
+    livraison: ["uber", "deliveroo", "livreur"],
+    livreur: ["uber", "deliveroo", "livraison"],
+    fidelite: ["carte carrefour"],
+    caisse: ["encaissement"],
+  };
+  const omit = new Set(
+    "quand a au aux c ce ces cette comment d de des du en est et faire il je l la le les ma mes mon on ou pour que quel quelle quels quelles quoi se sur un une trouver puis peux dois faut moi y t".split(
+      " ",
+    ),
+  );
+  function words(text) {
+    return (
+      String(text || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .match(/[a-z]+|[0-9]+/g) || []
+    );
+  }
+  // One insertion, deletion, substitution or transposition. Numbers are never corrected.
+  function near(a, b) {
+    if (
+      a.length < 4 ||
+      b.length < 4 ||
+      Math.abs(a.length - b.length) > 1 ||
+      /\d/.test(a + b)
+    )
+      return false;
+    if (a.length > b.length) return near(b, a);
+    let i = 0;
+    while (i < a.length && a[i] === b[i]) i++;
+    if (a.length < b.length) return a.slice(i) === b.slice(i + 1);
+    return (
+      a.slice(i + 1) === b.slice(i + 1) ||
+      (a[i] === b[i + 1] &&
+        a[i + 1] === b[i] &&
+        a.slice(i + 2) === b.slice(i + 2))
+    );
+  }
+  const termIndex = new WeakMap();
+  function indexFor(d, codesOnly) {
+    let cached = termIndex.get(d);
+    const category = cat(d.category).name;
+    if (!cached || cached.category !== category) {
+      const groups = [d.title, category, d.keywords, d.note].map(words);
+      cached = { category, groups, full: groups.map((g) => g.join("")) };
+      termIndex.set(d, cached);
+    }
+    if (!codesOnly && cached.groups.length === 4) {
+      const content = words(
+        d.blocks
+          .filter((b) => !b.locked && !["image", "link"].includes(b.kind))
+          .map((b) => b.text)
+          .join(" "),
+      );
+      cached.groups.push(content);
+      cached.full.push(content.join(""));
+    }
+    return cached;
+  }
+  function ranked(items, input, codesOnly = false) {
+    const q = norm(input);
+    if (!q) return items;
+    let tokens = words(input).filter((t) => !omit.has(t));
+    const wantsCode =
+      tokens.includes("code") &&
+      !tokens.some((t) => ["barre", "barres", "pin", "equipe"].includes(t));
+    if (wantsCode)
+      tokens = tokens.filter((t) => !["code", "caisse", "article"].includes(t));
+    const terms = [...new Set(tokens.length ? tokens : words(input))].slice(
+      0,
+      16,
+    );
+    const numeric = /^\d+$/.test(q);
+    const hits = [];
+    for (const d of items) {
+      const code = norm(d.code);
+      if (wantsCode && tokens.length === 0 && d.type === "code") {
+        hits.push({ d, score: 100 });
+        continue;
+      }
+      if (code && code === q) {
+        hits.push({ d, score: 100000 });
+        continue;
+      }
+      const { groups, full } = indexFor(d, codesOnly);
+      let score = full[0] === q ? 1000 : full[0].includes(q) ? 200 : 0;
+      if (numeric && code.includes(q)) score += code.startsWith(q) ? 600 : 350;
+      for (const t of terms) {
+        let best = /^\d+$/.test(t) && code.includes(t) ? 90 : 0;
+        const alternatives = Object.hasOwn(aliases, t) ? aliases[t] : [];
+        for (let i = 0; i < (codesOnly ? 4 : groups.length); i++) {
+          const base = [100, 78, 72, 48, 30][i],
+            g = groups[i];
+          if (g.includes(t)) best = Math.max(best, base);
+          else if (t.length >= 2 && g.some((w) => w.startsWith(t)))
+            best = Math.max(best, base * 0.85);
+          else if (t.length >= 4 && full[i].includes(t))
+            best = Math.max(best, base * 0.75);
+          else if (
+            alternatives.some((alt) =>
+              alt.length < 4 ? g.includes(alt) : full[i].includes(norm(alt)),
+            )
+          )
+            best = Math.max(best, base * 0.7);
+          else if (
+            i < 3 &&
+            t.length >= 4 &&
+            g.some((w) => !omit.has(w) && near(t, w))
+          )
+            best = Math.max(best, base * 0.55);
+        }
+        if (!best) {
+          score = 0;
+          break;
+        }
+        score += best;
+      }
+      if (score > 0)
+        hits.push({
+          d,
+          score:
+            score / terms.length + (wantsCode && d.type === "code" ? 200 : 0),
+        });
+    }
+    return hits
+      .sort(
+        (a, b) =>
+          Number(b.d.status === "published") -
+            Number(a.d.status === "published") || b.score - a.score,
+      )
+      .map((h) => h.d);
+  }
   function searchDocs() {
-    let terms = query.trim().split(/\s+/).map(norm).filter(Boolean),
-      all = norm(query);
-    return visible()
-      .map((d) => {
-        let text = norm(
-          [
-            d.title,
-            d.keywords,
-            d.note,
-            cat(d.category).name,
-            d.code,
-            ...(d.blocks || [])
-              .filter((b) => b.kind !== "image")
-              .map((b) => b.text),
-          ].join(" "),
-        );
-        let hit = text.includes(all) || terms.every((t) => text.includes(t));
-        let score =
-          (norm(d.title).includes(all) ? 20 : 0) +
-          (norm(d.keywords).includes(all) ? 8 : 0) +
-          terms.filter((t) => norm(d.title).includes(t)).length * 3;
-        return { d, hit, score };
-      })
-      .filter((x) => x.hit)
-      .sort((a, b) => b.score - a.score)
-      .map((x) => x.d);
+    return ranked(visible(), query);
+  }
+  function quickChange(d, key, index) {
+    if (role !== "manager") return;
+    const part = key === "block";
+    const label = part
+      ? "Contenu du bloc"
+      : { title: "Titre", code: "Code article", note: "Résumé" }[key];
+    const value = part ? d.blocks[index].text : d[key];
+    const h = dialog("Correction rapide", "Enregistrer", async () => {
+      const text = input.value.trim();
+      if (text === value) {
+        dirty = false;
+        return;
+      }
+      if (!text && key !== "note")
+        throw Error("Ce champ ne peut pas être vide.");
+      const next = clone(state),
+        entry = next.docs.find((x) => x.id === d.id);
+      if (part) entry.blocks[index].text = text;
+      else entry[key] = text;
+      if (entry.status === "published" && !readyDoc(entry))
+        throw Error("Conserve au moins un résumé ou un bloc de contenu.");
+      entry.updated = today();
+      await mutate(next, "Correction enregistrée");
+      dirty = false;
+    });
+    h.append(E("strong", "sheet-title", d.title));
+    const input = field(
+      h,
+      label,
+      "correction",
+      value,
+      part || key === "note" ? "textarea" : "text",
+    );
+    if (part) input.rows = 7;
+    h.append(
+      E(
+        "p",
+        "muted",
+        d.status === "published"
+          ? "La correction sera visible dès l’enregistrement. Les accès restent identiques."
+          : "La fiche restera en brouillon.",
+      ),
+    );
+    h.oninput = () => {
+      dirty = input.value !== value;
+    };
+    input.focus();
   }
   const sales = new Map();
   let cashCat = "",
@@ -595,19 +791,18 @@
       filters.append(btn);
     }
     if (groups.length > 1) host.append(filters);
-    const matches = all.filter(
-      (d) =>
-        (!cashCat || cashCat === d.category) &&
-        (!q ||
-          norm(
-            [d.title, d.keywords, d.code, cat(d.category).name].join(" "),
-          ).includes(q)),
+    const matches = ranked(
+      all.filter((d) => !cashCat || cashCat === d.category),
+      query,
+      true,
     );
-    const score = (d) =>
-      (d.status === "published" ? 100000 : 0) +
-      (q && norm(d.code) === q ? 10000 : 0) +
-      Math.min(999, sales.get(d.id) || 0);
-    matches.sort((a, b) => score(b) - score(a));
+    if (!q)
+      matches.sort(
+        (a, b) =>
+          Number(b.status === "published") - Number(a.status === "published") ||
+          Number(favs.includes(b.id)) - Number(favs.includes(a.id)) ||
+          (sales.get(b.id) || 0) - (sales.get(a.id) || 0),
+      );
     if (!matches.length) {
       host.append(
         E(
@@ -633,7 +828,7 @@
         matches.length +
           " article" +
           (matches.length > 1 ? "s" : "") +
-          (q ? "" : " · Les plus consultés de cette session en premier"),
+          (q ? "" : " · Favoris puis articles consultés"),
       ),
     );
     const grid = E("div", "cash-grid");
@@ -651,7 +846,9 @@
           d.status !== "published" ? "Brouillon" : d.code || "PIN requis",
         ),
       );
-      grid.append(card);
+      const wrap = E("div", "product-wrap");
+      wrap.append(card, star(d));
+      grid.append(wrap);
     }
     host.append(grid);
   }
@@ -1049,7 +1246,10 @@
     }
     if (query.trim()) {
       const found = searchDocs();
-      const head = title("Résultats", found.length.toString());
+      const head = title(
+        found.length === 1 ? "Résultat" : "Résultats",
+        found.length.toString(),
+      );
       head.setAttribute("aria-live", "polite");
       host.append(head);
       list(
@@ -1074,23 +1274,46 @@
         published = library.filter((d) => d.status === "published");
       const quick = $("#quick");
       quick.replaceChildren();
-      const names = published.map((d) => norm(d.title));
-      for (const q of [
+      quick.append(button("Codes caisse", () => go("codes")));
+      for (const term of [
+        "Colis",
+        "Four",
+        "Livraison",
+        "Fidélité",
+        "Fermeture",
         "Scanner",
         "Facing",
-        "Commande",
-        "Fidélité",
-        "Four",
-        "GLS",
-        "Fermeture",
         "Caisse",
-        "Boisson",
       ]) {
         if (quick.children.length >= 4) break;
-        if (names.some((t) => t.includes(norm(q))))
-          quick.append(button(q, () => searchFor(q)));
+        if (ranked(published, term).length)
+          quick.append(button(term, () => searchFor(term)));
       }
-      quick.hidden = !quick.children.length;
+      const saved = favs
+        .slice()
+        .reverse()
+        .map(doc)
+        .filter((d) => d?.status === "published");
+      const last = recent
+        .map(doc)
+        .filter((d) => d?.status === "published" && !favs.includes(d.id));
+      const shortcuts = [...saved, ...last].slice(0, 4);
+      if (shortcuts.length) {
+        const h = title(
+          saved.length ? "Accès rapides" : "Consultées récemment",
+        );
+        const target = saved.length ? "favorites" : "recent";
+        h.append(
+          tool(
+            "arrow-right",
+            saved.length ? "Mes favoris" : "Historique",
+            () => go(target),
+            "text-link",
+          ),
+        );
+        host.append(h);
+        list(host, shortcuts);
+      }
       const head = title("Rubriques");
       head.append(
         tool("arrow-right", "Toutes les fiches", () => go("all"), "text-link"),
@@ -1100,6 +1323,7 @@
       for (const c of cats()) {
         const t = button("", () => go("cat:" + c.id), "tile"),
           count = library.filter((d) => d.category === c.id).length;
+        if (!count && role !== "manager") continue;
         t.append(
           mark(c),
           E("strong", "", c.name),
@@ -1112,33 +1336,6 @@
         tiles.append(t);
       }
       host.append(tiles);
-      const saved = library.filter((d) => favs.includes(d.id));
-      const key = [
-        "Article qui ne passe pas au scanner",
-        "Faire le facing",
-        "Ouverture du magasin",
-        "Préparer une commande",
-        "Cuisson des baguettes",
-        "Boisson 33 cl",
-      ];
-      const picks = key
-        .map((t) => published.find((d) => d.title === t))
-        .filter(Boolean);
-      for (const d of published)
-        if (picks.length < 6 && !picks.includes(d)) picks.push(d);
-      if (!picks.length && !saved.length) return;
-      const h = title(saved.length ? "Mes favoris" : "Accès rapides");
-      if (saved.length)
-        h.append(
-          tool(
-            "arrow-right",
-            "Voir mes favoris",
-            () => go("favorites"),
-            "text-link",
-          ),
-        );
-      host.append(h);
-      list(host, (saved.length ? saved : picks).slice(0, 6));
       return;
     }
     if (view === "questions") {
@@ -1232,6 +1429,15 @@
         bar.append(tool("pen-line", "Modifier", () => edit(d), "primary"));
       host.append(bar);
     }
+    const correct = (key, label, index) =>
+      tool(
+        "pen-line",
+        "Corriger " + label,
+        () => quickChange(d, key, index),
+        "fix",
+        true,
+      );
+    const canEdit = !previewOnly && role === "manager";
     let a = E("article", "detail");
     const meta = E("div", "doc-meta");
     meta.append(mark(cat(d.category)), E("strong", "", cat(d.category).name));
@@ -1250,6 +1456,7 @@
           : "Non validée · Ne pas utiliser comme consigne",
       ),
     );
+    if (canEdit) a.querySelector("h1").append(correct("title", "le titre"));
     if (d.locked) {
       a.append(lockedBox("Fiche protégée"));
       host.append(a);
@@ -1293,7 +1500,13 @@
         }),
       );
     }
-    if (d.note) a.append(E("p", "", d.note));
+    if (canEdit && a.querySelector(".code"))
+      a.querySelector(".code").after(correct("code", "le code"));
+    if (d.note) {
+      const summary = E("p", "", d.note);
+      if (canEdit) summary.append(correct("note", "le résumé"));
+      a.append(summary);
+    }
     if (
       !previewOnly &&
       d.status === "published" &&
@@ -1381,6 +1594,16 @@
           } catch {}
         }
       } else a.append(rich("p", b.text));
+      if (
+        canEdit &&
+        a.lastElementChild !== previous &&
+        ["text", "warning", "steps", "checklist"].includes(b.kind)
+      ) {
+        const fix = correct("block", "le bloc " + (i + 1), i);
+        if (b.kind === "steps")
+          a.lastElementChild.lastElementChild?.append(fix);
+        else a.lastElementChild.append(fix);
+      }
       if (previewOnly && a.lastElementChild !== previous)
         a.lastElementChild.dataset.part = i;
     }
