@@ -2580,3 +2580,88 @@ dialog.guide {
     min-width: 0;
   }
 }
+.doc-open > img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  flex: none;
+  border-radius: 10px;
+}
+.doc-info .answer {
+  font-size: 14px;
+  line-height: 1.45;
+  font-weight: 550;
+  margin-top: 3px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.product-wrap {
+  display: flex;
+  position: relative;
+  min-width: 0;
+}
+.product-wrap .product {
+  width: 100%;
+  min-width: 0;
+}
+.product-wrap .star {
+  position: absolute;
+  right: 4px;
+  top: 6px;
+  border-radius: 50%;
+  background: var(--panel);
+}
+.product-wrap .product > img {
+  width: calc(100% - 34px);
+  align-self: flex-start;
+}
+.product-wrap .product > strong {
+  max-width: 100%;
+}
+button.fix {
+  padding: 7px;
+  min-width: 34px;
+  min-height: 34px;
+  border: 0;
+  margin-inline-start: 6px;
+  background: var(--tint);
+  color: var(--brand);
+  border-radius: 10px;
+  vertical-align: middle;
+}
+.fix .ico {
+  width: 16px;
+  height: 16px;
+}
+.detail ol > .fix,
+.detail .checkrow + .fix {
+  margin-top: 5px;
+}
+#fields textarea[name="correction"] {
+  font-size: 16px;
+  line-height: 1.5;
+}
+.hero .quick button:first-child {
+  background: white;
+  color: #174890;
+  font-weight: 800;
+}
+.hero .quick button:first-child:hover {
+  background: #e2eeff;
+  color: #113982;
+}
+@media (max-width: 600px) {
+  .doc-open > img {
+    width: 36px;
+    height: 36px;
+  }
+  .doc-info .answer {
+    font-size: 13px;
+  }
+  .quick {
+    gap: 4px;
+  }
+  .hero .quick button {
+    padding-inline: 7px;
+  }
+}
