@@ -341,6 +341,7 @@
     window.scrollTo(0, 0);
   }
   function go(v) {
+    if (v === "codes") cashCat = "";
     remember();
     current = null;
     view = v;
@@ -352,6 +353,7 @@
     if (!visible().some((d) => d.id === id)) return;
     if (!initial) remember();
     current = id;
+    if (doc(id)?.type === "code") sales.set(id, (sales.get(id) || 0) + 1);
     recent = [id, ...recent.filter((x) => x !== id)].slice(0, 20);
     save("recent", recent);
     if (initial) {
@@ -476,7 +478,540 @@
       .sort((a, b) => b.score - a.score)
       .map((x) => x.d);
   }
+  const sales = new Map();
+  let cashCat = "",
+    padOpen = false;
+  function photo(b) {
+    const img = E("img");
+    img.alt = "";
+    img.loading = "lazy";
+    if (b.text.startsWith("photo:")) {
+      const observer = new IntersectionObserver((entries) => {
+        if (!img.isConnected) {
+          observer.disconnect();
+          return;
+        }
+        if (entries.some((r) => r.isIntersecting)) {
+          observer.disconnect();
+          api("photo-read", "POST", { id: b.text.slice(6) })
+            .then((r) => {
+              if (
+                img.isConnected &&
+                /^data:image\/(png|jpeg|webp);base64,/.test(r.data)
+              )
+                img.src = r.data;
+            })
+            .catch(() => img.remove());
+        }
+      });
+      observer.observe(img);
+    } else if (b.text.startsWith("data:image/")) img.src = b.text;
+    return img;
+  }
+  function cash(host) {
+    const all = visible().filter((d) => d.type === "code"),
+      q = norm(query);
+    const h = title("Caisse express");
+    if (role === "manager")
+      h.append(tool("plus", "Ajouter un code", () => edit(), "text-link"));
+    host.append(h);
+    const tools = E("div", "cash-tools");
+    const pad = tool("layout-grid", "Pavé numérique", () => {
+      padOpen = !padOpen;
+      render();
+    });
+    pad.setAttribute("aria-pressed", String(padOpen));
+    tools.append(
+      pad,
+      tool("circle-help", "Un problème ?", () => {
+        const area = dialog("Aide en caisse", "Fermer", async () => {});
+        const guides = visible().filter(
+          (d) =>
+            d.category === "cat0" &&
+            d.type !== "code" &&
+            d.status === "published",
+        );
+        for (const d of guides)
+          area.append(
+            button(
+              d.title,
+              () => {
+                $("#dialog").close();
+                open(d.id);
+              },
+              "sheet-option",
+            ),
+          );
+        area.append(
+          button(
+            "Poser une question",
+            () => {
+              $("#dialog").close();
+              question("Caisse · ");
+            },
+            "sheet-option",
+          ),
+        );
+      }),
+    );
+    host.append(tools);
+    if (padOpen) {
+      const keys = E("div", "keys");
+      for (const k of [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "Effacer",
+        "0",
+        "⌫",
+      ])
+        keys.append(
+          button(k, () =>
+            searchFor(
+              k === "Effacer" ? "" : k === "⌫" ? query.slice(0, -1) : query + k,
+            ),
+          ),
+        );
+      host.append(keys);
+    }
+    const results = E("section", "cash-results");
+    host.append(results);
+    host = results;
+    const filters = E("div", "cash-filters"),
+      groups = cats().filter((c) => all.some((d) => d.category === c.id));
+    if (!groups.some((c) => c.id === cashCat)) cashCat = "";
+    for (const c of [{ id: "", name: "Tous" }, ...groups]) {
+      const btn = button(c.name, () => {
+        cashCat = c.id;
+        render();
+      });
+      btn.setAttribute("aria-pressed", String(c.id === cashCat));
+      filters.append(btn);
+    }
+    if (groups.length > 1) host.append(filters);
+    const matches = all.filter(
+      (d) =>
+        (!cashCat || cashCat === d.category) &&
+        (!q ||
+          norm(
+            [d.title, d.keywords, d.code, cat(d.category).name].join(" "),
+          ).includes(q)),
+    );
+    const score = (d) =>
+      (d.status === "published" ? 100000 : 0) +
+      (q && norm(d.code) === q ? 10000 : 0) +
+      Math.min(999, sales.get(d.id) || 0);
+    matches.sort((a, b) => score(b) - score(a));
+    if (!matches.length) {
+      host.append(
+        E(
+          "div",
+          "empty",
+          all.length
+            ? "Aucun article trouvé."
+            : "Aucun code disponible pour le moment.",
+        ),
+        tool(
+          "messages-square",
+          "Demander un code",
+          () => question("Code article · " + query),
+          "help-link",
+        ),
+      );
+      return;
+    }
+    host.append(
+      E(
+        "p",
+        "muted",
+        matches.length +
+          " article" +
+          (matches.length > 1 ? "s" : "") +
+          (q ? "" : " · Les plus consultés de cette session en premier"),
+      ),
+    );
+    const grid = E("div", "cash-grid");
+    for (const d of matches) {
+      const card = button("", () => open(d.id), "product");
+      const image = d.blocks.find(
+        (b) => !b.locked && b.kind === "image" && b.text.startsWith("photo:"),
+      );
+      card.append(
+        image ? photo(image) : mark(cat(d.category)),
+        E("strong", "", d.title),
+        E(
+          "span",
+          "digits",
+          d.status !== "published" ? "Brouillon" : d.code || "PIN requis",
+        ),
+      );
+      grid.append(card);
+    }
+    host.append(grid);
+  }
+  function board(host) {
+    const active = visible().filter(
+      (d) => d.status === "published" && d.pinUntil >= today(),
+    );
+    if (!active.length && role !== "manager") return;
+    const box = E("section", "board"),
+      head = title("Consignes du jour");
+    head.prepend(icon("calendar-clock"));
+    if (role === "manager")
+      head.append(
+        tool("plus", "Consigne", () => edit(null, false, true), "text-link"),
+      );
+    box.append(head);
+    for (const d of active) {
+      const b = button("", () => open(d.id), "brief");
+      const info = E("span");
+      info.append(E("strong", "", d.title));
+      if (d.note && !d.locked) info.append(E("small", "", d.note));
+      b.append(
+        info,
+        E(
+          "small",
+          "",
+          d.locked
+            ? "PIN requis"
+            : d.pinUntil === today()
+              ? "Aujourd’hui"
+              : "Jusqu’au " + d.pinUntil.split("-").reverse().join("/"),
+        ),
+        icon("chevron-right"),
+      );
+      box.append(b);
+    }
+    host.append(box);
+  }
+  const timed = /^\[(\d{1,3}):([0-5]\d)\]\s*/;
+  function rich(tag, text) {
+    const node = E(tag);
+    for (const part of text.split(/(\*\*[^*\n]+\*\*|__[^_\n]+__)/g)) {
+      if (/^\*\*.+\*\*$/.test(part))
+        node.append(E("strong", "", part.slice(2, -2)));
+      else if (/^__.+__$/.test(part))
+        node.append(E("em", "", part.slice(2, -2)));
+      else node.append(part);
+    }
+    return node;
+  }
+  function guide(d) {
+    const modal = E("dialog", "guide"),
+      body = E("div", "guide-body"),
+      head = E("div", "dialog-head"),
+      progress = E("progress");
+    modal.setAttribute("aria-label", d.title);
+    head.append(
+      E("strong", "", d.title),
+      tool("x", "Quitter le guide", () => modal.close(), "", true),
+    );
+    modal.append(head, progress, body);
+    const pages = [];
+    for (const b of d.blocks) {
+      if (b.kind === "steps" || b.kind === "checklist") {
+        for (const line of b.text.split("\n").filter((t) => t.trim()))
+          pages.push({ kind: b.kind, text: line });
+      } else pages.push(b);
+    }
+    // An uploaded photo immediately following a step illustrates that step.
+    for (let n = pages.length - 1; n > 0; n--) {
+      if (
+        pages[n].kind === "image" &&
+        pages[n].text.startsWith("photo:") &&
+        ["steps", "checklist"].includes(pages[n - 1].kind)
+      ) {
+        pages[n - 1].illustration = pages[n];
+        pages.splice(n, 1);
+      }
+    }
+    if (!pages.length) return;
+    document.body.append(modal);
+    progress.max = pages.length;
+    let pos = 0,
+      interval;
+    function draw() {
+      clearInterval(interval);
+      body.replaceChildren();
+      const item = pages[pos];
+      progress.value = pos + 1;
+      body.append(
+        E("div", "guide-meta", "Étape " + (pos + 1) + " sur " + pages.length),
+      );
+      if (item.kind === "image") {
+        if (item.text.startsWith("photo:")) body.append(photo(item));
+        else link("Voir l’illustration");
+      } else if (item.kind === "link") link("Ouvrir le document");
+      else {
+        const match =
+          ["steps", "checklist"].includes(item.kind) && item.text.match(timed);
+        const line = rich(
+          "h2",
+          match ? item.text.slice(match[0].length) : item.text,
+        );
+        if (item.kind === "warning") line.className = "warning";
+        body.append(line);
+        if (item.illustration) body.append(photo(item.illustration));
+        const duration = match && Number(match[1]) * 60 + Number(match[2]);
+        if (duration) {
+          let remaining = duration,
+            deadline = 0,
+            started = false;
+          const timer = E("div", "timer"),
+            display = E("strong"),
+            start = button("Démarrer", () => {
+              if (deadline) {
+                tick();
+                deadline = 0;
+              } else {
+                started = true;
+                if (!remaining) remaining = duration;
+                deadline = Date.now() + remaining * 1000;
+              }
+              tick();
+            }),
+            reset = button("Réinitialiser", () => {
+              started = false;
+              deadline = 0;
+              remaining = duration;
+              tick();
+            });
+          function tick() {
+            if (deadline) {
+              remaining = Math.max(
+                0,
+                Math.ceil((deadline - Date.now()) / 1000),
+              );
+              if (!remaining) {
+                deadline = 0;
+                navigator.vibrate?.(250);
+                display.setAttribute("role", "status");
+              }
+            }
+            const value = remaining
+              ? String(Math.floor(remaining / 60)).padStart(2, "0") +
+                ":" +
+                String(remaining % 60).padStart(2, "0")
+              : "Temps écoulé";
+            if (display.textContent !== value) display.textContent = value;
+            start.textContent = deadline
+              ? "Pause"
+              : !started
+                ? "Démarrer"
+                : remaining
+                  ? "Reprendre"
+                  : "Relancer";
+          }
+          timer.append(display, start, reset);
+          body.append(
+            timer,
+            E(
+              "small",
+              "muted",
+              "Garde cette étape ouverte pendant le décompte.",
+            ),
+          );
+          tick();
+          interval = setInterval(tick, 250);
+        }
+      }
+      function link(label) {
+        if (!/^https:\/\//i.test(item.text)) return;
+        const a = E("a", "guide-meta", label);
+        a.href = item.text;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        body.append(a);
+      }
+      const controls = E("div", "dialog-actions");
+      if (pos)
+        controls.append(
+          button("Précédente", () => {
+            pos--;
+            draw();
+          }),
+        );
+      controls.append(
+        button(
+          pos === pages.length - 1 ? "Terminer" : "Suivante",
+          () => {
+            if (++pos === pages.length) {
+              modal.close();
+              toast("Parcours terminé");
+            } else draw();
+          },
+          "primary",
+        ),
+      );
+      body.append(controls);
+      modal.scrollTop = 0;
+    }
+    modal.onclose = () => {
+      clearInterval(interval);
+      modal.remove();
+    };
+    modal.showModal();
+    draw();
+  }
+  function timerButton(txt, i) {
+    return tool(
+      "calendar-clock",
+      "Minuteur de la ligne " + (i + 1),
+      () => {
+        const old = txt.value.match(timed);
+        const answer = prompt(
+          "Durée en minutes et secondes (mm:ss). Laisse vide pour retirer le minuteur.",
+          old ? old[1] + ":" + old[2] : "05:00",
+        );
+        if (answer === null) return;
+        const time = answer.trim();
+        if (
+          time &&
+          (!/^\d{1,3}:[0-5]\d$/.test(time) || !Number(time.replace(":", "")))
+        ) {
+          alert("Exemple de durée valide : 03:30");
+          return;
+        }
+        txt.value =
+          (time ? "[" + time + "] " : "") + txt.value.replace(timed, "");
+        txt.dispatchEvent(new Event("input", { bubbles: true }));
+        txt.focus();
+      },
+      "mini clock",
+      true,
+    );
+  }
+  function formatting(card, txt) {
+    const tools = E("div", "format");
+    for (const [label, symbol] of [
+      ["Gras", "**"],
+      ["Italique", "__"],
+    ]) {
+      tools.append(
+        button(label, () => {
+          const a = txt.selectionStart,
+            b = txt.selectionEnd,
+            val = txt.value.slice(a, b);
+          const remove =
+            val.startsWith(symbol) && val.endsWith(symbol) && val.length > 4;
+          txt.setRangeText(
+            remove ? val.slice(2, -2) : symbol + (val || "texte") + symbol,
+            a,
+            b,
+            "select",
+          );
+          if (!val) txt.setSelectionRange(a + 2, a + 7);
+          txt.dispatchEvent(new Event("input", { bubbles: true }));
+          txt.focus();
+        }),
+      );
+    }
+    card.append(tools);
+  }
+  // A recovery copy is encrypted per Hub session, never sent to other managers or employees.
+  function watchDraft(id, read, restore, label) {
+    const storage = "assist6:" + id;
+    const modal = $("#dialog");
+    let active = true,
+      last = "",
+      pending = false;
+    const timer = setInterval(async () => {
+      if (
+        !active ||
+        !dirty ||
+        busy ||
+        pending ||
+        !modal.open ||
+        !label.isConnected ||
+        document.hidden
+      )
+        return;
+      pending = true;
+      try {
+        const snapshot = JSON.stringify({ rev, data: read() });
+        if (last === snapshot) return;
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const buf = new Uint8Array(
+          await crypto.subtle.encrypt(
+            { name: "AES-GCM", iv },
+            await window.CityHubGate.draftKey(),
+            new TextEncoder().encode(snapshot),
+          ),
+        );
+        let encoded = "";
+        for (let i = 0; i < buf.length; i += 16000)
+          encoded += String.fromCharCode(...buf.subarray(i, i + 16000));
+        if (!active || !modal.open || !label.isConnected) return;
+        sessionStorage.setItem(
+          storage,
+          JSON.stringify([Array.from(iv), btoa(encoded)]),
+        );
+        last = snapshot;
+        label.textContent = "Copie de secours dans cet onglet";
+      } catch {
+        label.textContent = "Copie indisponible · enregistre tes changements";
+      } finally {
+        pending = false;
+      }
+    }, 1200);
+    function stop() {
+      if (modal.open && label.isConnected) return;
+      active = false;
+      clearInterval(timer);
+      modal.removeEventListener("close", stop);
+      try {
+        sessionStorage.removeItem(storage);
+      } catch {}
+    }
+    modal.addEventListener("close", stop);
+    (async () => {
+      try {
+        const record = sessionStorage.getItem(storage);
+        if (!record) return;
+        const [iv, body] = JSON.parse(record);
+        const bytes = await crypto.subtle.decrypt(
+          { name: "AES-GCM", iv: new Uint8Array(iv) },
+          await window.CityHubGate.draftKey(),
+          Uint8Array.from(atob(body), (c) => c.charCodeAt(0)),
+        );
+        const saved = JSON.parse(new TextDecoder().decode(bytes));
+        if (
+          active &&
+          label.isConnected &&
+          modal.open &&
+          !dirty &&
+          confirm(
+            "Une saisie interrompue a été retrouvée. " +
+              (rev !== saved.rev
+                ? "Les données ont changé. Vérifie le contenu avant d’enregistrer. "
+                : "") +
+              "Reprendre la saisie ?",
+          )
+        )
+          restore(saved.data);
+      } catch {}
+    })();
+  }
+
+  let lastDay = "";
+  setInterval(() => {
+    if (
+      mode === "online" &&
+      view === "home" &&
+      !current &&
+      lastDay !== today() &&
+      !$("#dialog").open
+    )
+      render();
+  }, 30000);
   function render() {
+    document.querySelector(".guide")?.close();
     notice();
     nav();
     const host = $("#content"),
@@ -507,6 +1042,11 @@
       current = null;
       return render();
     }
+    if (view === "codes") {
+      $("#search").placeholder = "Produit ou code caisse";
+      cash(host);
+      return;
+    }
     if (query.trim()) {
       const found = searchDocs();
       const head = title("Résultats", found.length.toString());
@@ -528,6 +1068,8 @@
       return;
     }
     if (view === "home") {
+      lastDay = today();
+      board(host);
       const library = visible(),
         published = library.filter((d) => d.status === "published");
       const quick = $("#quick");
@@ -610,10 +1152,7 @@
     let items = visible(),
       label = paths[view]?.[1] || "Fiches",
       empty;
-    if (view === "codes") {
-      items = items.filter((d) => d.type === "code");
-      empty = "Aucun code article disponible.";
-    }
+
     if (view === "favorites") {
       items = items.filter((d) => favs.includes(d.id));
       empty = "Touche l’étoile d’une fiche pour la retrouver ici.";
@@ -644,17 +1183,9 @@
       selectCat.setAttribute("aria-label", "Afficher une rubrique");
       selectCat.onchange = () => go(selectCat.value);
     }
-    if (
-      role === "manager" &&
-      (view.startsWith("cat:") || view === "codes" || view === "all")
-    ) {
+    if (role === "manager" && (view.startsWith("cat:") || view === "all")) {
       head.append(
-        tool(
-          "plus",
-          view === "codes" ? "Ajouter un code" : "Nouvelle fiche",
-          () => edit(),
-          "text-link add-here",
-        ),
+        tool("plus", "Nouvelle fiche", () => edit(), "text-link add-here"),
       );
     }
     host.append(head);
@@ -763,6 +1294,24 @@
       );
     }
     if (d.note) a.append(E("p", "", d.note));
+    if (
+      !previewOnly &&
+      d.status === "published" &&
+      !hiddenBlocks &&
+      !d.lockedCode &&
+      d.blocks.some(
+        (b) => ["steps", "checklist"].includes(b.kind) && b.text.trim(),
+      )
+    ) {
+      a.append(
+        tool(
+          "list-ordered",
+          "Suivre pas à pas",
+          () => guide(d),
+          "primary launch",
+        ),
+      );
+    }
     for (let [i, b] of (d.blocks || []).entries()) {
       if (b.locked) {
         if (!prompted)
@@ -776,10 +1325,11 @@
         prompted = true;
         continue;
       }
+      const previous = a.lastElementChild;
       if (b.kind === "steps" || b.kind === "checklist") {
         let list = E(b.kind === "steps" ? "ol" : "div");
         for (let [j, line] of b.text.split("\n").filter(Boolean).entries()) {
-          if (b.kind === "steps") list.append(E("li", "", line));
+          if (b.kind === "steps") list.append(rich("li", line));
           else {
             let l = E("label", "checkrow"),
               input = E("input");
@@ -787,7 +1337,7 @@
             let key = d.id + ":" + i + ":" + j;
             input.checked = !!checks[key];
             input.onchange = () => (checks[key] = input.checked);
-            l.append(input, E("span", "", line));
+            l.append(input, rich("span", line));
             list.append(l);
           }
         }
@@ -830,7 +1380,9 @@
             a.append(link);
           } catch {}
         }
-      } else a.append(E("p", "", b.text));
+      } else a.append(rich("p", b.text));
+      if (previewOnly && a.lastElementChild !== previous)
+        a.lastElementChild.dataset.part = i;
     }
     if (previewOnly) {
       host.append(a);
@@ -1047,6 +1599,7 @@
             true,
           ),
         );
+        row.insertBefore(timerButton(txt, i), move);
         group.append(row);
         requestAnimationFrame(fit);
       });
@@ -1070,7 +1623,7 @@
     }
     redraw();
   }
-  function edit(d, duplicate = false) {
+  function edit(d, duplicate = false, brief = false) {
     if (role !== "manager") return;
     const original = d
       ? clone(d)
@@ -1093,6 +1646,7 @@
       original.id = uid();
       original.title += " (copie)";
       original.status = "draft";
+      delete original.pinUntil;
     }
     let processing = 0;
     const h = dialog(
@@ -1107,6 +1661,10 @@
         if (processing)
           throw Error("Patiente pendant la préparation de la photo.");
         const entry = collect();
+        if (pinToggle.checked && !entry.pinUntil) {
+          panel(0);
+          throw Error("Précise la date de fin de la consigne.");
+        }
         if (!entry.title || !entry.category)
           throw Error("Indique le titre et la rubrique.");
         if (entry.status === "published" && !readyDoc(entry)) {
@@ -1189,6 +1747,25 @@
     const name = field(form, "Titre de la fiche", "title", original.title);
     name.placeholder = "Ex. Préparer une commande Uber Eats";
     name.required = true;
+    const pin = field(
+      form,
+      "Consigne sur l’accueil jusqu’au soir du",
+      "pinUntil",
+      brief ? today() : original.pinUntil || "",
+      "date",
+    );
+    const pinLabel = pin.parentElement;
+    const pinToggle = checkbox(
+      form,
+      "Afficher dans les consignes du jour",
+      !!pin.value,
+    );
+    pinLabel.hidden = !pin.value;
+    pinToggle.onchange = () => {
+      pinLabel.hidden = !pinToggle.checked;
+      if (pinToggle.checked && !pin.value) pin.value = today();
+    };
+    form.append(pinLabel);
     const grid = E("div", "edit-grid");
     form.append(grid);
     const category = select(
@@ -1299,6 +1876,55 @@
           }
           preview.replaceChildren(amount);
           detail(preview, example, true);
+          if (!example.locked) {
+            const article = preview.querySelector(".detail");
+            const attach = (node, field) => {
+              if (!node || !field) return;
+              node.classList.add("direct-edit");
+              node.tabIndex = 0;
+              node.title = "Modifier dans Contenu";
+              const jump = () => {
+                panel(0);
+                requestAnimationFrame(() => {
+                  field.focus({ preventScroll: true });
+                  field.scrollIntoView({ block: "center" });
+                });
+              };
+              node.onclick = jump;
+              node.onkeydown = (e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  jump();
+                }
+              };
+            };
+            attach(article.querySelector("h1"), name);
+            attach(article.querySelector(".code"), code);
+            if (example.note) attach(article.querySelector(":scope > p"), note);
+            const indices = blocks
+              .map((b, i) => (b.text.trim() ? i : -1))
+              .filter((i) => i >= 0);
+            for (const el of article.querySelectorAll("[data-part]")) {
+              const block = area.children[indices[Number(el.dataset.part)]];
+              if (!block) continue;
+              const lines = Array.from(
+                block.querySelectorAll("textarea"),
+              ).filter((t) => t.value.trim());
+              if (el.matches("ol"))
+                Array.from(el.children).forEach((li, i) =>
+                  attach(li, lines[i]),
+                );
+              else if (el.matches("p,.warning")) attach(el, lines[0]);
+            }
+            preview.prepend(
+              E(
+                "small",
+                "edit-hint",
+                "Touche le titre, le résumé ou une étape pour les modifier.",
+              ),
+            );
+          }
+
           preview
             .querySelectorAll(".locked-box button")
             .forEach((btn) => btn.remove());
@@ -1369,6 +1995,7 @@
     function collect() {
       return {
         ...original,
+        pinUntil: pinToggle.checked ? pin.value : undefined,
         title: name.value.trim(),
         category: category.value,
         type: type.value,
@@ -1425,6 +2052,7 @@
           },
         ),
       );
+    let dragging = null;
     function draw() {
       area.replaceChildren();
       blocks.forEach((b, i) => {
@@ -1432,6 +2060,37 @@
           top = E("div", "part-top");
         area.append(card);
         card.append(top);
+        const handle = E("span", "handle", "⠿");
+        handle.draggable = true;
+        handle.title = "Glisser pour déplacer le bloc";
+        top.append(handle);
+        handle.ondragstart = (e) => {
+          dragging = i;
+          e.dataTransfer.setData("text/plain", "");
+          e.dataTransfer.effectAllowed = "move";
+        };
+        handle.ondragend = () => {
+          dragging = null;
+          area
+            .querySelectorAll(".drop")
+            .forEach((el) => el.classList.remove("drop"));
+        };
+        card.ondragover = (e) => {
+          if (dragging !== null) {
+            e.preventDefault();
+            card.classList.add("drop");
+          }
+        };
+        card.ondragleave = () => card.classList.remove("drop");
+        card.ondrop = (e) => {
+          if (dragging === null) return;
+          e.preventDefault();
+          const [moved] = blocks.splice(dragging, 1);
+          blocks.splice(i, 0, moved);
+          dirty = true;
+          dragging = null;
+          draw();
+        };
         const kind = select(top, "Bloc " + (i + 1), kinds, b.kind);
         card.dataset.kind = b.kind;
         kind.onchange = () => {
@@ -1492,6 +2151,9 @@
         const image = b.kind === "image" && /^(photo:|data:)/.test(b.text);
         text.value = image ? "" : b.text;
         text.oninput = () => (b.text = text.value);
+        if (b.kind === "text") formatting(card, text);
+        if (b.kind === "link")
+          text.placeholder = "Lien HTTPS vers une vidéo, un PDF ou une page";
         if (["steps", "checklist"].includes(b.kind)) editLines(card, b);
         else if (!image) card.append(text);
         if (b.kind === "image") {
@@ -1506,6 +2168,14 @@
             else img.src = b.text;
           }
           const picker = E("input");
+          if (i && ["steps", "checklist"].includes(blocks[i - 1].kind))
+            card.append(
+              E(
+                "small",
+                "muted",
+                "Cette photo illustrera la dernière étape du bloc précédent.",
+              ),
+            );
           picker.type = "file";
           picker.accept = "image/jpeg,image/webp,image/png";
           picker.hidden = true;
@@ -1545,6 +2215,56 @@
         lock.onchange = () => (b.protected = lock.checked);
       });
     }
+    if (!d && !brief && view !== "codes") {
+      const presets = E("div", "presets");
+      presets.append(E("small", "muted", "Modèles"));
+      for (const [label, format, kinds] of [
+        ["Procédure", "guide", ["steps", "warning"]],
+        ["Checklist", "checklist", ["checklist"]],
+        ["Article", "code", ["image"]],
+      ]) {
+        presets.append(
+          button(label, () => {
+            if (
+              blocks.some((b) => b.text) &&
+              !confirm("Remplacer les blocs actuels par ce modèle ?")
+            )
+              return;
+            type.value = format;
+            blocks = kinds.map((kind) => ({ kind, text: "" }));
+            dirty = true;
+            update();
+            draw();
+          }),
+        );
+      }
+      form.prepend(presets);
+    }
+    const auto = E("small", "auto", "");
+    settings.append(auto);
+    watchDraft(
+      duplicate ? "copy:" + d.id : d?.id || "new",
+      () => ({ ...collect(), blocks }),
+      (saved) => {
+        name.value = saved.title;
+        note.value = saved.note;
+        category.value = saved.category;
+        type.value = saved.type;
+        code.value = saved.code;
+        codeProtect.checked = saved.protectedCode;
+        visibility.value = saved.visibility;
+        keywords.value = saved.keywords;
+        pin.value = saved.pinUntil || "";
+        pinToggle.checked = !!pin.value;
+        pinLabel.hidden = !pin.value;
+        blocks = saved.blocks;
+        dirty = true;
+        draw();
+        update();
+        panel(0);
+      },
+      auto,
+    );
     name.oninvalid = () => {
       if (form.hidden) panel(0);
     };
@@ -2027,7 +2747,52 @@
         let row = E("div", "entry");
         row.append(
           E("span", "entry-main", item.saved + " · " + item.doc.title),
+          button("Comparer", () => {
+            const existing = row.querySelector(".compare");
+            if (existing) {
+              existing.remove();
+              return;
+            }
+            const cmp = E("div", "compare");
+            for (const [label, v] of [
+              ["Version actuelle", d],
+              ["Ancienne version", item.doc],
+            ]) {
+              const part = E("div");
+              part.append(
+                E("strong", "", label),
+                E("p", "", v.title),
+                E(
+                  "small",
+                  "",
+                  cat(v.category).name +
+                    " · " +
+                    statuses[v.status] +
+                    " · " +
+                    (v.visibility === "team" ? "PIN" : "Équipe"),
+                ),
+              );
+              for (const val of [
+                v.note,
+                v.code,
+                ...v.blocks.map(
+                  (b) =>
+                    (b.protected ? "🔒 " : "") +
+                    (b.kind === "image" ? "Photo" : b.text),
+                ),
+              ])
+                if (val) part.append(E("p", "", val));
+              cmp.append(part);
+            }
+            row.append(cmp);
+          }),
           button("Restaurer", async () => {
+            if (
+              !confirm(
+                "Remplacer la fiche actuelle par cette version en brouillon ?",
+              )
+            )
+              return;
             try {
               let n = clone(state);
               n.docs = n.docs
@@ -2214,7 +2979,8 @@
       searchFor("");
     }
     if (e.key === "Enter" && query.trim()) {
-      const first = searchDocs()[0];
+      const first = view === "codes" ? null : searchDocs()[0];
+      if (view === "codes") $(".product")?.click();
       if (first) open(first.id);
     }
   };
@@ -2239,7 +3005,7 @@
     }
   });
   document.addEventListener("keydown", (e) => {
-    if (more.open) return;
+    if (more.open || $(".guide")) return;
     if (
       e.key === "/" &&
       view === "manage" &&
