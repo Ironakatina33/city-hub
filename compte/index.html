@@ -9,9 +9,9 @@
   <title>Mon compte · City Hub</title>
   <link rel="icon" href="../icons/favicon.svg">
   <link rel="stylesheet" href="../styles.css?v=5.0.0">
-  <link rel="stylesheet" href="./compte.css?v=5">
+  <link rel="stylesheet" href="./compte.css?v=6.0.0">
   <script src="../account-api.js?v=1" defer></script>
-  <script src="./compte.js?v=5" defer></script>
+  <script src="./compte.js?v=6.0.0" defer></script>
 </head>
 <body>
   <div class="site-shell">
@@ -57,6 +57,10 @@
         <button id="cancelInvite" class="acct-btn acct-secondary" type="button">Retour à la connexion</button>
       </section>
 
+      <nav id="accountNav" aria-label="Espace personnel" hidden>
+        <a href="#profil">Mon profil</a>
+        <a href="#gestion">Gestion de l’équipe</a>
+      </nav>
       <div id="accountView" hidden>
         <div class="acct-title">
           <div class="acct-identity">
@@ -103,7 +107,13 @@
       </div>
 
       <section id="gestion" class="acct-card acct-management" hidden>
-        <h2 id="managementTitle">Gestion de l’équipe</h2>
+        <div class="team-heading">
+          <div><h1 id="managementTitle">Équipe du magasin</h1><p id="teamSubtitle"></p></div>
+          <button type="button" class="acct-btn" id="createEmployee" hidden>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2m3-14v6m-3-3h6"/></svg>
+            Ajouter
+          </button>
+        </div>
         <button id="bootstrapExit" class="acct-btn acct-secondary" type="button" hidden>Quitter l’administration initiale</button>
         <div id="setup" hidden>
           <h3>Configurer Andrew et Antoine</h3>
@@ -114,20 +124,78 @@
             <button class="acct-btn">Attribuer les accès</button>
           </form>
         </div>
-        <details id="createEmployee" class="acct-details" hidden>
-          <summary>Ajouter un employé</summary>
-          <form id="createForm" class="acct-inline">
-            <label>Nom affiché <input name="name" maxlength="80" required></label>
-            <button class="acct-btn">Créer le compte</button>
-          </form>
-        </details>
-        <ul id="users" class="acct-users"></ul>
+        <div class="roster-filters" id="rosterTools" hidden>
+          <div class="roster-search">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+            <input id="staffSearch" type="search" placeholder="Rechercher…" aria-label="Rechercher un profil" autocomplete="off">
+          </div>
+          <select id="staffGrade" aria-label="Filtrer par grade">
+            <option value="">Tous les grades</option>
+            <option value="employee">Employés</option>
+            <option value="manager">Responsables</option>
+            <option value="owner">Direction</option>
+          </select>
+          <select id="staffStatus" aria-label="Filtrer par accès">
+            <option value="">Tous les accès</option>
+            <option value="ready">Actifs</option>
+            <option value="pending">À activer</option>
+            <option value="paused">Suspendus</option>
+          </select>
+          <button id="refreshUsers" type="button" class="acct-btn acct-secondary" aria-label="Actualiser les profils" title="Actualiser">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8m0-6v6h-6"/></svg>
+          </button>
+        </div>
+        <div class="roster-grid roster-titles" aria-hidden="true"><span>Profil</span><span>Grade</span><span>Accès</span><span></span></div>
+        <ul id="users" aria-label="Profils du magasin"></ul>
+        <p id="noMatch" hidden>Aucun profil ne correspond à ces filtres. <button id="clearFilters" type="button">Tout afficher</button></p>
+        <p id="teamHelp" hidden>Seuls les deux membres de la direction peuvent gérer les profils et modifier le planning.</p>
         <div id="enforce" class="acct-enforce" hidden>
           <h3>Rendre la connexion obligatoire</h3>
           <p>Une fois les deux responsables activés et les accès distribués, cette option protège également les accès directs à City Équipe.</p>
           <button id="enforceButton" class="acct-btn" type="button">Activer la connexion obligatoire</button>
         </div>
       </section>
+
+      <dialog id="staffDialog" class="dialog staff-dialog" aria-labelledby="staffTitle">
+        <div class="dialog-top">
+          <h2 id="staffTitle">Nouveau profil</h2>
+          <button id="closeStaff" class="dialog-close" type="button" aria-label="Fermer">×</button>
+        </div>
+        <p id="staffLogin"></p>
+        <p id="staffError" role="alert"></p>
+        <div id="staffFields">
+          <form id="staffForm">
+            <label>Nom affiché <input name="name" required minlength="2" maxlength="80" autocomplete="off" placeholder="Prénom et initiale du nom"></label>
+            <fieldset>
+              <legend>Grade</legend>
+              <label>
+                <input type="radio" name="role" value="employee" checked>
+                <span><strong>Employé</strong><small>Consulte le planning et fait ses demandes.</small></span>
+              </label>
+              <label>
+                <input type="radio" name="role" value="manager">
+                <span><strong>Responsable</strong><small>A aussi un badge sur le planning et peut envoyer des notifications à l’équipe.</small></span>
+              </label>
+            </fieldset>
+            <button type="submit" class="acct-btn" id="saveStaff">Enregistrer</button>
+          </form>
+          <div id="staffActions">
+            <div class="staff-links">
+              <button id="staffInvite" type="button" class="acct-btn acct-secondary">Réinitialiser le PIN</button>
+              <button id="staffToggle" type="button" class="acct-btn acct-secondary">Suspendre l’accès</button>
+            </div>
+            <button type="button" class="staff-danger" id="staffDelete">Supprimer le compte</button>
+          </div>
+        </div>
+        <div id="staffConfirm" hidden>
+          <p id="actionImpact"></p>
+          <p id="actionDetail"></p>
+          <div class="dialog-buttons">
+            <button id="staffCancel" class="acct-btn acct-secondary" type="button">Annuler</button>
+            <button id="staffProceed" class="acct-btn" type="button">Confirmer</button>
+          </div>
+        </div>
+      </dialog>
 
       <dialog id="inviteDialog" class="dialog" aria-labelledby="inviteTitle">
         <div class="dialog-top"><h2 id="inviteTitle">Lien de connexion</h2><button id="closeInvitation" class="dialog-close" type="button" aria-label="Fermer">×</button></div>

@@ -21,7 +21,8 @@
       root.dataset.access = 'member';
       $('introTitle').textContent = 'Bonjour, ' + user.name.split(' ')[0] + ' !';
       $('accountTitle').textContent = user.name;
-      $('accessMessage').textContent = user.owner ? 'Responsable · Espace personnel' : 'Espace personnel';
+      $('accessMessage').textContent = user.owner ? 'Direction' : user.role==='manager' ? 'Responsable' : 'Espace personnel';
+      $('staffLink').hidden = !user.owner;
       $('accountLink').textContent = 'Mon compte';
       $('accountLink').hidden = false;
       const avatar = $('accountAvatar');
@@ -53,6 +54,7 @@
     } catch {
       root.dataset.access = 'locked';
       $('accessMessage').textContent = 'Connexion indisponible. Réessaie.';
+      $('staffLink').hidden = true;
       $('accountLink').hidden = true;
       $('accessRetry').hidden = false;
     } finally { checking = false; }
