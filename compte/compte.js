@@ -47,7 +47,13 @@
     message();
     try { await action(); }
     catch (error) {
-      message(error instanceof TypeError || error.name === 'TimeoutError' ? 'City Hub est momentanément indisponible.' : error.message, true);
+      const detail = error instanceof TypeError || error.name === 'TimeoutError' ? 'City Hub est momentanément indisponible.' : error.message;
+      if (dialog.open) {
+        $('staffError').textContent = detail;
+        dialog.scrollTop = 0;
+        return;
+      }
+      message(detail,true);
       window.scrollTo({top: 0, behavior: 'instant'});
     } finally {
       busy = false;
@@ -121,7 +127,7 @@
       const avatar = text('span', person.name.trim().split(/\s+/).slice(0,2).map(p=>p[0]).join('').toUpperCase());
       avatar.className = 'profile-avatar';
       const labels = document.createElement('span');
-      labels.append(text('strong',person.name),text('small',person.owner ? 'Responsable' : person.enrolled ? 'Employé' : 'Première connexion'));
+      labels.append(text('strong',person.name),text('small',person.owner ? 'Direction' : person.enrolled ? 'Compte activé' : 'Première connexion'));
       button.append(avatar,labels);
       button.addEventListener('click',()=>selectPerson(person));
       list.append(button);
@@ -139,17 +145,16 @@
     $('inviteView').hidden = !token;
     $('loginView').hidden = Boolean(token || user || account?.bootstrap);
     $('bootstrapLogin').hidden = Boolean(token || user || account?.bootstrap || account?.required);
-    $('accountView').hidden = !user || Boolean(token);
-    $('gestion').hidden = !(account?.bootstrap || user?.owner) || Boolean(token);
+    switchView();
     $('bootstrapExit').hidden = !account?.bootstrap || Boolean(token);
-    $('managementTitle').textContent = user?.owner ? 'Gestion de l’équipe' : 'Activation des comptes patrons';
+    $('managementTitle').textContent = user?.owner ? 'Équipe du magasin' : 'Activation de la direction';
     $('createEmployee').hidden = !user?.owner;
     $('enforce').hidden = !user?.owner || account.required;
     $('retry').hidden = true;
     if (!user) return;
 
     $('accountName').textContent = user.name;
-    $('accountLogin').textContent = user.login + (user.owner ? ' · Responsable' : '');
+    $('accountLogin').textContent = user.login + ' · ' + grade(user);
     $('profileForm').elements.email.value = user.email;
     $('profileForm').elements.phone.value = user.phone;
     $('removePhoto').hidden = !user.hasPhoto;
@@ -191,6 +196,7 @@
 
   async function openInvite(person) {
     const {invite} = await write('users/' + person.id + '/invite', 'POST');
+    if (dialog.open) dialog.close();
     showInvitation(person, invite);
     await loadUsers();
   }
@@ -209,38 +215,235 @@
     if (select.options.length === 2) select.selectedIndex = 1;
   }
 
-  async function loadUsers() {
-    const {users, ownersConfigured} = await api.request('users');
-    $('setup').hidden = ownersConfigured || !account.bootstrap;
-    if (!$('setup').hidden) {
-      ownerOptions(users, 'andrew');
-      ownerOptions(users, 'antoine');
+  const grade = person => person.owner ? 'Direction' : person.role === 'manager' ? 'Responsable' : 'Employé';
+  const access = person => !person.active ? 'paused' : person.enrolled ? 'ready' : 'pending';
+  const clean = value => value.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr');
+  const dialog = $('staffDialog');
+  const staffForm = $('staffForm');
+  let roster = [];
+  let editing = null;
+  let operation = null;
+
+  function switchView() {
+    const owner = Boolean(account?.user?.owner && !token);
+    const team = owner && location.hash === '#gestion';
+    $('accountNav').hidden = !owner;
+    $('accountView').hidden = !account?.user || team || Boolean(token);
+    $('gestion').hidden = !team && !(account?.bootstrap && !token);
+    $('rosterTools').hidden = $('teamHelp').hidden = !owner;
+    for (const link of $('accountNav').querySelectorAll('a')) {
+      if ((link.hash === '#gestion') === team) link.setAttribute('aria-current','page');
+      else link.removeAttribute('aria-current');
     }
-    registry.replaceChildren();
-    for (const person of users) {
-      const item = document.createElement('li');
-      const info = document.createElement('div');
-      const status = person.active ? person.enrolled ? 'Compte activé' : person.invited ? 'Invitation en cours' : 'À inviter' : 'Accès suspendu';
-      info.append(text('strong', person.name), text('small', [
-        person.owner ? 'Responsable' : null, status,
-      ].filter(Boolean).join(' · ')));
-      const actions = document.createElement('div');
-      actions.className = 'acct-buttons';
-      if (person.active && (account.user?.owner || (person.owner && !person.enrolled))) {
-        actions.append(actionButton(person.enrolled ? 'Créer un lien de réinitialisation' : 'Créer un lien de première connexion', async () => {
-          if (person.enrolled && !confirm('Créer un nouveau lien d’activation pour ' + person.name + ' ?')) return;
-          await openInvite(person);
-        }, true));
-      }
-      if (account.user?.owner && !person.owner) actions.append(actionButton(person.active ? 'Suspendre' : 'Réactiver', async () => {
-        if (person.active && !confirm('Suspendre l’accès de ' + person.name + ' ?')) return;
-        await write('users/' + person.id, 'PATCH', {active: !person.active});
-        await loadUsers();
-      }));
-      item.append(info, actions);
-      registry.append(item);
+    document.title = (team ? 'Gestion de l’équipe' : 'Mon compte') + ' · City Hub';
+    if (!owner) {
+      roster = [];
+      registry.replaceChildren();
+      resetFilters();
+      if (dialog.open) dialog.close();
+      if (inviteDialog.open) inviteDialog.close();
     }
   }
+
+  window.addEventListener('hashchange', () => {
+    if (!account?.user?.owner || token) return;
+    if (dialog.open) dialog.close();
+    if (inviteDialog.open) inviteDialog.close();
+    switchView();
+    window.scrollTo(0,0);
+    if (!$('gestion').hidden) guarded(loadUsers);
+  });
+
+  function resetFilters(){
+    $('staffSearch').value = $('staffGrade').value = $('staffStatus').value = '';
+  }
+  function showRoster(){
+    const search = clean($('staffSearch').value);
+    const role = $('staffGrade').value;
+    const status = $('staffStatus').value;
+    const visible = roster.filter(person =>
+      (!search || clean(person.name + ' ' + person.login).includes(search)) &&
+      (!role || role === (person.owner ? 'owner' : person.role)) &&
+      (!status || status === access(person))
+    );
+    const pending = roster.filter(person=>access(person)==='pending').length;
+    $('teamSubtitle').textContent = account.user?.owner ?
+      (visible.length===roster.length ? roster.length+' profils' : visible.length+' sur '+roster.length+' profils') +
+      (pending ? ' · '+pending+' à activer' : '') : 'Première installation';
+    registry.replaceChildren();
+    $('noMatch').hidden = visible.length>0 || !account.user?.owner;
+    for (const person of visible) {
+      const row = document.createElement('li');
+      row.className = 'roster-grid';
+      row.dataset.status = access(person);
+      const info = document.createElement('div');
+      info.className = 'roster-person';
+      const badge = text('span', person.name.trim().split(/\s+/).slice(0,2).map(p=>p[0]).join('').toLocaleUpperCase('fr'));
+      badge.setAttribute('aria-hidden','true');
+      const name = text('strong', person.name);
+      if (person.id === account.user?.id) name.append(text('small','Moi'));
+      if (roster.some(other=>other.id!==person.id && clean(other.name)===clean(person.name))) {
+        name.append(text('em',person.login));
+      }
+      info.append(badge,name);
+      const level = text('span',grade(person));
+      level.className = 'roster-grade';
+      level.dataset.role = person.owner ? 'owner' : person.role;
+      const label = !person.active ? 'Suspendu' : person.enrolled ? 'Actif' : person.invited ? 'Lien créé' : 'À inviter';
+      const state = text('span',label);
+      state.className = 'roster-state';
+      const action = text('span','Protégé');
+      action.className = 'roster-lock';
+      row.append(info,level,state);
+      if (account.user?.owner && !person.owner) {
+        const button = text('button','Gérer');
+        button.type = 'button';
+        button.className = 'acct-btn acct-secondary roster-edit';
+        button.setAttribute('aria-label','Gérer le profil de '+person.name);
+        button.addEventListener('click',()=>editProfile(person));
+        row.append(button);
+      } else if (person.owner && !person.enrolled && person.active) {
+        row.append(actionButton('Inviter',()=>openInvite(person),true));
+      } else if (person.owner) row.append(action);
+      registry.append(row);
+    }
+  }
+
+  async function loadUsers() {
+    const current = account;
+    const {users, ownersConfigured} = await api.request('users');
+    if (account !== current) return;
+    $('setup').hidden = ownersConfigured || !account.bootstrap;
+    if (!$('setup').hidden) {
+      ownerOptions(users,'andrew');
+      ownerOptions(users,'antoine');
+    }
+    roster = users.sort((a,b)=>Number(b.active)-Number(a.active) || a.name.localeCompare(b.name,'fr'));
+    showRoster();
+  }
+
+  function editProfile(person=null) {
+    if (!account?.user?.owner || person?.owner || busy) return;
+    editing = person;
+    operation = null;
+    staffForm.reset();
+    $('staffFields').hidden = false;
+    $('staffConfirm').hidden = true;
+    $('staffTitle').textContent = person ? 'Modifier le profil' : 'Nouveau profil';
+    $('staffLogin').textContent = person ? person.login + ' · ' + grade(person) :
+      'Tu obtiendras un lien privé valable 48 h pour la création du PIN.';
+    $('staffError').textContent = '';
+    $('staffActions').hidden = !person;
+    $('saveStaff').textContent = person ? 'Enregistrer' : 'Créer et obtenir le lien';
+    if (person) {
+      staffForm.elements.name.value = person.name;
+      staffForm.elements.role.value = person.role;
+      $('staffInvite').hidden = !person.active;
+      $('staffInvite').textContent = person.enrolled ? 'Réinitialiser le PIN' : person.invited ? 'Renouveler le lien' : 'Créer le lien';
+      $('staffToggle').textContent = person.active ? 'Suspendre l’accès' : 'Réactiver l’accès';
+    }
+    dialog.showModal();
+    dialog.scrollTop = 0;
+    if (!person) staffForm.elements.name.focus();
+  }
+
+  function prepareAction(action) {
+    const p = editing;
+    if (!p || busy) return;
+    const n = p.upcoming;
+    const impact = n===0 ? 'Aucun service à venir.' : n===1 ? '1 service à venir sera retiré.' : n+' services à venir seront retirés.';
+    const options = {
+      remove:['Supprimer le compte de '+p.name+' ?',impact+' Les congés et absences à partir de demain seront retirés. Les demandes en attente seront annulées.',
+        'Le PIN, les coordonnées, la photo et les accès seront supprimés définitivement. Le nom et le planning passé seront conservés.',
+        'Supprimer définitivement'],
+      suspend:['Suspendre '+p.name+' ?','Toutes les sessions seront fermées et les liens invalidés. Son profil et ses horaires seront conservés.',
+        'Tu pourras réactiver son accès ici.','Suspendre'],
+      resume:['Réactiver '+p.name+' ?',p.enrolled?'Son PIN actuel fonctionnera à nouveau.':'Tu recevras un lien privé pour sa première connexion.',
+        'Le profil réapparaîtra dans le planning.','Réactiver'],
+      invite:[p.enrolled?'Réinitialiser le PIN de '+p.name+' ?':'Inviter '+p.name+' ?',
+        'Le nouveau lien privé sera valable 48 h et remplacera le précédent.',
+        p.enrolled?'Le PIN actuel reste valide jusqu’à l’utilisation du lien.':'Transmets le lien uniquement à la personne concernée.','Créer le lien'],
+    };
+    if (action==='remove' && !Number.isSafeInteger(n)) {
+      $('staffError').textContent='Actualise la liste pour vérifier le planning avant la suppression.';
+      return;
+    }
+    operation = action;
+    const [title,impactText,detail,button] = options[action];
+    $('staffError').textContent = '';
+    $('staffTitle').textContent = title;
+    $('actionImpact').textContent = impactText;
+    $('actionDetail').textContent = detail;
+    $('staffProceed').textContent = button;
+    $('staffProceed').classList.toggle('remove-final',action==='remove');
+    $('staffFields').hidden = true;
+    $('staffConfirm').hidden = false;
+    $('staffCancel').focus();
+  }
+
+  const expected = ({name,role,active}) => ({name,role,active});
+  async function refreshAfter(messageText) {
+    dialog.close();
+    await loadUsers();
+    message(messageText);
+    window.scrollTo(0,0);
+  }
+  onSubmit('staffForm',async ({name,role})=>{
+    if (!account?.user?.owner || editing?.owner || !dialog.open || operation) return;
+    name = name.trim().replace(/\s+/g,' ');
+    if (name.length<2) throw new Error('Indique au moins deux caractères.');
+    if (editing) {
+      await write('users/'+editing.id,'PATCH',{name,role,expected:expected(editing)});
+      await refreshAfter('Profil de '+name+' mis à jour.');
+    } else {
+      const {person,invite} = await write('users','POST',{name,role});
+      resetFilters();
+      dialog.close();
+      showInvitation(person,invite);
+      await loadUsers();
+    }
+  });
+
+  $('staffProceed').addEventListener('click',()=>guarded(async()=>{
+    const p = editing;
+    if (!account?.user?.owner || !p || p.owner || !operation) return;
+    const path = 'users/'+p.id;
+    if (operation==='remove') {
+      await write(path,'DELETE',{confirm:p.login,upcoming:p.upcoming,expected:expected(p)});
+      await refreshAfter('Compte de '+p.name+' supprimé.');
+    } else if (operation==='invite') {
+      await openInvite(p);
+    } else {
+      const active = operation==='resume';
+      await write(path,'PATCH',{active,expected:expected(p)});
+      if (active && !p.enrolled) {
+        dialog.close();
+        await loadUsers();
+        await openInvite(p);
+      } else {
+        await refreshAfter('Accès de '+p.name+(active?' réactivé.':' suspendu.'));
+      }
+    }
+  }));
+  $('createEmployee').addEventListener('click',()=>editProfile());
+  $('staffDelete').addEventListener('click',()=>prepareAction('remove'));
+  $('staffInvite').addEventListener('click',()=>prepareAction('invite'));
+  $('staffToggle').addEventListener('click',()=>prepareAction(editing.active?'suspend':'resume'));
+  $('staffCancel').addEventListener('click',()=>{
+    operation=null;
+    $('staffError').textContent='';
+    $('staffFields').hidden=false;
+    $('staffConfirm').hidden=true;
+    $('staffTitle').textContent='Modifier le profil';
+    $('closeStaff').focus();
+  });
+  $('closeStaff').addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault()});
+  $('staffSearch').addEventListener('input',showRoster);
+  $('staffGrade').addEventListener('change',showRoster);
+  $('staffStatus').addEventListener('change',showRoster);
+  $('clearFilters').addEventListener('click',()=>{resetFilters();showRoster()});
+  $('refreshUsers').addEventListener('click',()=>guarded(loadUsers));
 
   async function reload() {
     account = await api.request('status');
@@ -264,6 +467,10 @@
     token = null;
     await reload();
     if (!account.user) throw new Error('Le navigateur n’a pas ouvert la session City Hub.');
+    if (location.hash === '#gestion' && account.user.owner && !openPlanning) {
+      window.scrollTo(0,0);
+      return;
+    }
     location.replace(destination);
   }
 
@@ -349,13 +556,6 @@
     await write('owners', 'POST', values);
     await reload();
     message('Andrew et Antoine peuvent maintenant recevoir leur invitation.');
-  });
-  onSubmit('createForm', async (values, form) => {
-    const {person, invite} = await write('users', 'POST', values);
-    form.reset();
-    $('createEmployee').open = false;
-    showInvitation(person, invite);
-    await loadUsers();
   });
   $('enforceButton').addEventListener('click', () => guarded(async () => {
     if (!confirm('Activer la connexion obligatoire pour les membres de l’équipe ?')) return;
